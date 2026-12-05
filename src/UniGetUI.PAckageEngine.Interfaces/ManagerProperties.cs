@@ -1,5 +1,8 @@
+using System.Runtime.Versioning;
 using UniGetUI.Interface.Enums;
 using UniGetUI.PackageEngine.Interfaces;
+
+[assembly: SupportedOSPlatform("windows10.0.19041")]
 
 namespace UniGetUI.PackageEngine.ManagerClasses.Manager
 {

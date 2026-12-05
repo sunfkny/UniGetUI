@@ -168,7 +168,6 @@ namespace UniGetUI.Interface.SoftwarePages
 
             AppBarButton ExportSelection = new();
 
-
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(InstallationSettings);
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
@@ -225,7 +224,7 @@ namespace UniGetUI.Interface.SoftwarePages
             }
         }
 
-        private void Event_SearchPackages(object sender, RoutedEventArgs e)
+        private void Event_SearchPackages(object? sender, RoutedEventArgs e)
         {
             if (QueryBlock.Text.Trim() != "")
             {

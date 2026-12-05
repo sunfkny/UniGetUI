@@ -235,9 +235,9 @@ namespace UniGetUI
             var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
             var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
 
-            if (appWindow is not null)
+            if (appWindow is Microsoft.UI.Windowing.AppWindow window)
             {
-                appWindow.Closing += MainWindow.HandleClosingEvent;
+                window.Closing += MainWindow.HandleClosingEvent;
             }
 
             MainWindow.DoEntryTextAnimationAsync();

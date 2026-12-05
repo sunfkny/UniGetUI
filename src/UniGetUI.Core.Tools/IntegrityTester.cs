@@ -10,8 +10,8 @@ public static class IntegrityTester
 {
     public class MismatchedHash
     {
-        public string Got;
-        public string Expected;
+        public required string Got;
+        public required string Expected;
     }
 
     public struct Result

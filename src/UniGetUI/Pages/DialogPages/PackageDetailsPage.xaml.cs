@@ -45,7 +45,6 @@ namespace UniGetUI.Interface.Dialogs
             Unset
         }
 
-
         private LayoutMode __layout_mode = LayoutMode.Unset;
         public PackageDetailsPage(IPackage package, OperationType role)
         {

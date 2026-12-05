@@ -305,7 +305,6 @@ namespace UniGetUI.PackageEngine.Managers.VcpkgManager
             var (exeFound, exePath) = GetExecutableFile();
             var (rootFound, _) = GetVcpkgRoot();
 
-
             if(!rootFound) Logger.Error("Vcpkg root was not found. Please define the %VCPKG_ROOT% environment variable or define it from UniGetUI Settings");
             found = exeFound && rootFound;
             path = exePath;
@@ -409,9 +408,9 @@ namespace UniGetUI.PackageEngine.Managers.VcpkgManager
                 var paths = CoreTools.WhichMultiple("vcpkg");
                 foreach (string path in paths)
                 {
-                    string dir = Path.GetDirectoryName(path);
+                    string? dir = Path.GetDirectoryName(path);
                     // Make sure the root is a valid root not just a random directory
-                    if (Path.Exists($"{dir}\\triplets"))
+                    if (dir is not null && Path.Exists(Path.Combine(dir, "triplets")))
                     {
                         vcpkgRoot = dir;
                         break;

@@ -31,7 +31,6 @@ namespace UniGetUI.Interface
         public event EventHandler<string>? OnUpgradePackage;
 
         private IHost? _host;
-        private bool _running;
 
         public BackgroundApiRunner()
         {
@@ -85,7 +84,6 @@ namespace UniGetUI.Interface
                 webBuilder.UseUrls("http://localhost:7058");
             });
             _host = builder.Build();
-            _running = true;
             await _host.StartAsync();
             Logger.Info("Api running on http://localhost:7058");
         }
@@ -93,13 +91,13 @@ namespace UniGetUI.Interface
     private async Task V2_ShowPackage(HttpContext context)
         {
             var query = context.Request.Query;
-            if (string.IsNullOrEmpty(query["pid"]) || string.IsNullOrEmpty(query["psource"]))
+            if (string.IsNullOrEmpty(query["pid"].ToString()) || string.IsNullOrEmpty(query["psource"].ToString()))
             {
                 context.Response.StatusCode = 400;
                 return;
             }
 
-            OnShowSharedPackage?.Invoke(null, new KeyValuePair<string, string>(query["pid"], query["psource"]));
+            OnShowSharedPackage?.Invoke(null, new KeyValuePair<string, string>(query["pid"].ToString(), query["psource"].ToString()));
 
             await context.Response.WriteAsync("{\"status\": \"success\"}");
         }
@@ -185,7 +183,7 @@ namespace UniGetUI.Interface
                 return;
             }
 
-            var id = context.Request.Query["id"];
+            string id = context.Request.Query["id"].ToString();
             if (string.IsNullOrEmpty(id))
             {
                 context.Response.StatusCode = 400;
@@ -217,7 +215,7 @@ namespace UniGetUI.Interface
                 return;
             }
 
-            var source = context.Request.Query["source"];
+            string source = context.Request.Query["source"].ToString();
             if (string.IsNullOrEmpty(source))
             {
                 context.Response.StatusCode = 400;
@@ -237,8 +235,8 @@ namespace UniGetUI.Interface
                 return;
             }
 
-            var packageId = context.Request.Query["packageId"];
-            var packageSource = context.Request.Query["packageSource"];
+            string packageId = context.Request.Query["packageId"].ToString();
+            string packageSource = context.Request.Query["packageSource"].ToString();
             if (string.IsNullOrEmpty(packageId) || string.IsNullOrEmpty(packageSource))
             {
                 context.Response.StatusCode = 400;
@@ -265,7 +263,7 @@ namespace UniGetUI.Interface
             var bytes = await File.ReadAllBytesAsync(iconPath);
             var ext = Path.GetExtension(iconPath).TrimStart('.').ToLower();
             context.Response.ContentType = IconCacheEngine.ExtensionToMime.GetValueOrDefault(ext, "image/png");
-            await context.Response.Body.WriteAsync(bytes, 0, bytes.Length);
+            await context.Response.Body.WriteAsync(bytes.AsMemory(), context.RequestAborted);
         }
 
         public async Task Stop()

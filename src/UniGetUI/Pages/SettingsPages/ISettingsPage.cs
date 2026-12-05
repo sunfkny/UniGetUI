@@ -5,8 +5,16 @@ namespace UniGetUI.Pages.SettingsPages
         public bool CanGoBack { get; }
         public string ShortTitle { get; }
 
-        public event EventHandler? RestartRequired;
+        public event EventHandler? RestartRequired
+        {
+            add { }
+            remove { }
+        }
 
-        public event EventHandler<Type>? NavigationRequested;
+        public event EventHandler<Type>? NavigationRequested
+        {
+            add { }
+            remove { }
+        }
     }
 }

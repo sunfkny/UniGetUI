@@ -58,7 +58,7 @@ namespace UniGetUI.Core.Data
                     }
                 } else if (IS_PORTABLE is true)
                 {
-                    return PORTABLE_PATH ?? throw new Exception("This shouldn't be possible");
+                    return PORTABLE_PATH ?? throw new InvalidOperationException("The portable data directory is missing.");
                 }
 
                 string old_path = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".wingetui");

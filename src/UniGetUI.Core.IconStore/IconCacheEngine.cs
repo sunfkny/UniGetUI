@@ -232,7 +232,7 @@ namespace UniGetUI.Core.IconEngine
                     if (icon.ValidationMethod is IconValidationMethod.PackageVersion or IconValidationMethod.UriSource
                         && new[] { "png", "webp", "tif", "avif" }.Contains(extension))
                     {
-                        DownsizeImage(cachedIconFile, extension);
+                        DownsizeImage(cachedIconFile);
                     }
 
                     Logger.Debug($"Icon for Location={iconLocation} has been downloaded and verified properly (if applicable) ({icon.ValidationMethod})");
@@ -253,7 +253,7 @@ namespace UniGetUI.Core.IconEngine
         /// <summary>
         /// The given image will be downsized to the expected size of an icon, if required
         /// </summary>
-        private static void DownsizeImage(string cachedIconFile, string extension)
+        private static void DownsizeImage(string cachedIconFile)
         {   // Yes, the extension parameter could be extracted from cachedIconFile
             try
             {

@@ -51,7 +51,8 @@ namespace UniGetUI.Interface
                     manager = ManagerNameReference[ignoredId.Split("\\")[0]];
                 }
 
-                ignoredPackages.Add(new IgnoredPackageEntry(ignoredId.Split("\\")[^1], version, manager, ignoredPackages));
+                if (version is not null)
+                    ignoredPackages.Add(new IgnoredPackageEntry(ignoredId.Split("\\")[^1], version, manager, ignoredPackages));
             }
         }
 
@@ -127,6 +128,8 @@ namespace UniGetUI.Interface
             Manager = manager;
             List = list;
         }
+
+        public void RemoveFromIgnoredUpdatesClicked() => _ = RemoveFromIgnoredUpdates();
 
         public async Task RemoveFromIgnoredUpdates()
         {

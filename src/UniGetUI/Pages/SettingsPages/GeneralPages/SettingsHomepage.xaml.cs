@@ -16,8 +16,6 @@ namespace UniGetUI.Pages.SettingsPages
         public bool CanGoBack => false;
         public string ShortTitle => CoreTools.Translate("WingetUI Settings");
 
-        public event EventHandler? RestartRequired;
-
         public event EventHandler<Type>? NavigationRequested;
 
         public SettingsHomepage()

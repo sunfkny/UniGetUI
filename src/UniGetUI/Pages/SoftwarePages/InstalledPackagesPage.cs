@@ -206,7 +206,6 @@ namespace UniGetUI.Interface.SoftwarePages
             AppBarButton ManageIgnored = new();
             AppBarButton ExportSelection = new();
 
-
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(InstallationSettings);
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());

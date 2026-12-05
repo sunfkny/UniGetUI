@@ -2,9 +2,12 @@
 // Licensed under the MIT License.
 
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Windows.Win32;
 using Windows.Win32.System.Com;
 using WinRT;
+
+[assembly: SupportedOSPlatform("windows10.0.19041")]
 
 namespace WindowsPackageManager.Interop;
 

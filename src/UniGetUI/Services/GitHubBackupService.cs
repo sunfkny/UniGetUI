@@ -11,7 +11,7 @@ namespace UniGetUI.Services
         private const string PackageBackup_StartingKey = "@[PACKAGES]";
 
         private const string GistDescription = $"UniGetUI package backups - DO NOT RENAME OR MODIFY {GistDescription_EndingKey}";
-        private static string ReadMeContents = "" +
+        private static readonly string ReadMeContents = "" +
               "This special Gist is used by UniGetUI to store your package backups. \n" +
               "Please DO NOT EDIT the contents or the description of this gist, or unexpected behaviours may occur.\n" +
               $"Learn more about UniGetUI at {ProjectRepository.GetUri()}\n";
@@ -34,7 +34,7 @@ namespace UniGetUI.Services
         {
             var GHClient = _authService.CreateGitHubClient();
             if (GHClient is null)
-                throw new Exception("The GitHub user is not authenticated");
+                throw new InvalidOperationException("The GitHub user is not authenticated");
 
             User user = await GHClient.User.Current();
 
@@ -91,8 +91,7 @@ namespace UniGetUI.Services
         {
             var GHClient = _authService.CreateGitHubClient();
             if (GHClient is null)
-                throw new Exception("The GitHub user is not authenticated");
-
+                throw new InvalidOperationException("The GitHub user is not authenticated");
 
             User user = await GHClient.User.Current();
 
@@ -111,14 +110,14 @@ namespace UniGetUI.Services
         {
             var GHClient = _authService.CreateGitHubClient();
             if (GHClient is null)
-                throw new Exception("The GitHub user is not authenticated");
+                throw new InvalidOperationException("The GitHub user is not authenticated");
 
             User user = await GHClient.User.Current();
 
             var candidates = await GHClient.Gist.GetAllForUser(user.Login);
             Gist? existingBackup = candidates?.FirstOrDefault(g => g?.Description?.EndsWith(GistDescription_EndingKey) ?? false);
             if (existingBackup is null)
-                throw new Exception($"The backup {backupName} was not found, yet this name was passed by argument");
+                throw new KeyNotFoundException($"The backup {backupName} was not found, yet this name was passed by argument");
 
             existingBackup = await GHClient.Gist.Get(existingBackup.Id);
             return existingBackup.Files

@@ -45,7 +45,5 @@ namespace UniGetUI.Pages.SettingsPages.GeneralPages
         public bool CanGoBack => true;
         public string ShortTitle => CoreTools.Translate("Notification preferences");
 
-        public event EventHandler? RestartRequired;
-        public event EventHandler<Type>? NavigationRequested;
     }
 }

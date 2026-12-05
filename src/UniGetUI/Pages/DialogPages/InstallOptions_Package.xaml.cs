@@ -30,7 +30,7 @@ namespace UniGetUI.Interface.Dialogs
         public event EventHandler? Close;
         private readonly OperationType Operation;
         private readonly string packageInstallLocation;
-        private bool _uiLoaded;
+        private readonly bool _uiLoaded;
 
         public ObservableCollection<IOP_Proc> ProcessesToKill = new();
         private readonly ObservableCollection<IOP_Proc> _runningProcesses = new();
