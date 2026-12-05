@@ -273,6 +273,7 @@ namespace UniGetUI
         {
             try
             {
+                var startup = Stopwatch.StartNew();
                 RegisterErrorHandling();
 
                 // MainWindow depends on this
@@ -281,22 +282,23 @@ namespace UniGetUI
                 // Create MainWindow
                 InitializeMainWindow();
 
-                IEnumerable<Task> iniTasks =
-                [
-                    Task.Run(PEInterface.LoadManagers), // Takes most of the time
-                    Task.Run(RegisterNotificationService),
-                    Task.Run(LoadGSudo),
-                    Task.Run(InitializeBackgroundAPI),
-                ];
-
-                // Load essential components
-                await Task.WhenAll(iniTasks);
-
-                // Load interface
-                Logger.Info("LoadComponentsAsync finished executing. All managers loaded. Proceeding to interface.");
+                Task managers = PEInterface.LoadManagersAsync();
+                Task elevator = Task.Run(LoadGSudo);
                 MainWindow.SwitchToInterface();
+                bool searchEnabled = MainWindow.GlobalSearchBox.IsEnabled;
+                MainWindow.NavigationPage.IsEnabled = false;
+                MainWindow.GlobalSearchBox.IsEnabled = false;
+                Logger.Info($"Main interface initialized after {startup.ElapsedMilliseconds} ms");
+
+                Task notifications = Task.Run(RegisterNotificationService);
+                await Task.WhenAll(managers, elevator, notifications);
+                MainWindow.NavigationPage.IsEnabled = true;
+                MainWindow.GlobalSearchBox.IsEnabled = searchEnabled;
+                Logger.Info($"Package managers ready after {startup.ElapsedMilliseconds} ms");
 
                 RaiseExceptionAsFatal = false;
+
+                _ = Task.Run(InitializeBackgroundAPI);
 
                 // Process any remaining command-line arguments
                 MainWindow.ProcessCommandLineParameters();
@@ -307,10 +309,11 @@ namespace UniGetUI
 
                 _ = CheckForMissingDependencies();
 
-                var i = await Task.Run(() => IntegrityTester.CheckIntegrity(allowRetry: true));
-                if (!i.Passed && !Settings.Get(Settings.K.DisableIntegrityChecks))
+                if (!Settings.Get(Settings.K.DisableIntegrityChecks))
                 {
-                    _ = DialogHelper.ShowIntegrityResult();
+                    var result = await Task.Run(() => IntegrityTester.CheckIntegrity(allowRetry: true));
+                    if (!result.Passed)
+                        _ = DialogHelper.ShowIntegrityResult();
                 }
             }
             catch (Exception e)

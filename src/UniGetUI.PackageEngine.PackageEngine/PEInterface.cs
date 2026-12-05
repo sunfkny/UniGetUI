@@ -44,34 +44,27 @@ namespace UniGetUI.PackageEngine
             PackageBundlesLoader.Instance = new PackageBundlesLoader_I(Managers);
         }
 
-        public static void LoadManagers()
+        public static async Task LoadManagersAsync()
         {
             try
             {
-                List<Task> initializeTasks = [];
-
-                foreach (IPackageManager manager in Managers)
-                {
-                    initializeTasks.Add(Task.Run(manager.Initialize));
-                }
-
-                Task ManagersMegaTask = Task.WhenAll(initializeTasks);
-
-                if (!ManagersMegaTask.Wait(TimeSpan.FromSeconds(ManagerLoadTimeout)))
-                {
-                    Logger.Warn("Timeout: Not all package managers have finished initializing.");
-                }
-
-                _ = InstalledPackagesLoader.Instance.ReloadPackages();
-                _ = UpgradablePackagesLoader.Instance.ReloadPackages();
+                await Task.WhenAll(Managers.Select(manager => Task.Run(manager.Initialize)))
+                    .WaitAsync(TimeSpan.FromSeconds(ManagerLoadTimeout)).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                Logger.Warn("Timeout: Not all package managers have finished initializing.");
             }
             catch (Exception ex)
             {
                 Logger.Error(ex);
+                return;
             }
+
+            _ = InstalledPackagesLoader.Instance.ReloadPackages();
+            _ = UpgradablePackagesLoader.Instance.ReloadPackages();
         }
     }
-
 
     public class PackageBundlesLoader_I : PackageBundlesLoader
     {

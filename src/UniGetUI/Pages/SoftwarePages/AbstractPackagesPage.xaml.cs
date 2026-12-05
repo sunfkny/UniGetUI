@@ -265,7 +265,8 @@ namespace UniGetUI.Interface
             }
             else
             {
-                Loader_FinishedLoading(this, EventArgs.Empty);
+                if (Loader.IsLoaded)
+                    Loader_FinishedLoading(this, EventArgs.Empty);
                 FilterPackages();
             }
             Loader_PackagesChanged(this, new(false, [], []));

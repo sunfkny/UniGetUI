@@ -42,10 +42,10 @@ namespace UniGetUI.Interface
 
     public sealed partial class MainView : UserControl
     {
-        private DiscoverSoftwarePage DiscoverPage;
-        private SoftwareUpdatesPage UpdatesPage;
-        private InstalledPackagesPage InstalledPage;
-        private PackageBundlesPage BundlesPage;
+        private DiscoverSoftwarePage? DiscoverPage;
+        private readonly SoftwareUpdatesPage UpdatesPage;
+        private readonly InstalledPackagesPage InstalledPage;
+        private PackageBundlesPage? BundlesPage;
         private SettingsBasePage? SettingsPage;
         private SettingsBasePage? ManagersPage;
         private UniGetUILogPage? UniGetUILogPage;
@@ -54,9 +54,9 @@ namespace UniGetUI.Interface
 
         private PageType OldPage_t = PageType.Null;
         private PageType CurrentPage_t = PageType.Null;
-        private List<PageType> NavigationHistory = new();
+        private readonly List<PageType> NavigationHistory = new();
 
-        AutoSuggestBox MainTextBlock;
+        private readonly AutoSuggestBox MainTextBlock;
         public event EventHandler<bool>? CanGoBackChanged;
 
         public MainView(AutoSuggestBox mainTextBlock)
@@ -65,10 +65,8 @@ namespace UniGetUI.Interface
             MainTextBlock = mainTextBlock;
             OperationList.ItemContainerTransitions = null;
             OperationList.ItemsSource = MainApp.Operations._operationList;
-            DiscoverPage = new DiscoverSoftwarePage();
             UpdatesPage = new SoftwareUpdatesPage();
             InstalledPage = new InstalledPackagesPage();
-            BundlesPage = new PackageBundlesPage();
 
             MoreNavButtonMenu.Closed += (_, _) => SelectNavButtonForPage(CurrentPage_t);
             KeyDown += (s, e) =>
@@ -128,11 +126,7 @@ namespace UniGetUI.Interface
             UpdatesBadge.Value = UpgradablePackagesLoader.Instance.Count();
             UpdatesBadge.Visibility = UpdatesBadge.Value > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            BundlesPage.UnsavedChangesStateChanged += (_, _) => MainApp.Dispatcher.TryEnqueue(() =>
-            {
-                BundlesBadge.Visibility = BundlesPage.HasUnsavedChanges ? Visibility.Visible : Visibility.Collapsed;
-            });
-            BundlesBadge.Visibility = BundlesPage.HasUnsavedChanges ? Visibility.Visible : Visibility.Collapsed;
+            BundlesBadge.Visibility = Visibility.Collapsed;
 
             /*
              * End connecting stuff together
@@ -148,7 +142,6 @@ namespace UniGetUI.Interface
 
             UpdateOperationsLayout();
             MainApp.Operations._operationList.CollectionChanged += (_, _) => UpdateOperationsLayout();
-
 
             if (!Settings.Get(Settings.K.CollapseNavMenuOnWideScreen))
             {
@@ -173,10 +166,10 @@ namespace UniGetUI.Interface
         private Page GetPageForType(PageType type)
             => type switch
             {
-                PageType.Discover => DiscoverPage,
+                PageType.Discover => DiscoverPage ??= new DiscoverSoftwarePage(),
                 PageType.Updates => UpdatesPage,
                 PageType.Installed => InstalledPage,
-                PageType.Bundles => BundlesPage,
+                PageType.Bundles => BundlesPage ??= CreateBundlesPage(),
                 PageType.Settings => SettingsPage ??= new SettingsBasePage(false),
                 PageType.Managers => ManagersPage ??= new SettingsBasePage(true),
                 PageType.OwnLog => UniGetUILogPage ??= new UniGetUILogPage(),
@@ -185,6 +178,17 @@ namespace UniGetUI.Interface
                 PageType.Null => throw new InvalidCastException("Page type is Null"),
                 _ => throw new InvalidDataException($"Unknown page type {type}")
             };
+
+        private PackageBundlesPage CreateBundlesPage()
+        {
+            var page = new PackageBundlesPage();
+            page.UnsavedChangesStateChanged += (_, _) => MainApp.Dispatcher.TryEnqueue(() =>
+            {
+                BundlesBadge.Visibility = page.HasUnsavedChanges ? Visibility.Visible : Visibility.Collapsed;
+            });
+            BundlesBadge.Visibility = page.HasUnsavedChanges ? Visibility.Visible : Visibility.Collapsed;
+            return page;
+        }
 
         private static PageType GetNextPage(PageType type)
             => type switch
