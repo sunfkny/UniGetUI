@@ -50,14 +50,29 @@ Before reading: All of the rules below are guidelines, which means that they sho
 
 ## Build and release
 
-The Windows application and the tooling use the .NET 8 SDK. Inno Setup 7 is used to compile the optional unsigned installer. The release command also creates a ZIP archive in the repository's `output` directory.
+Use .NET SDK 10.0.300 or later for the C# scripts and install the .NET 8 runtime for the app and tests. Inno Setup 7 is optional for the unsigned installer.
+
+Run these commands from the repository root.
 
 ```powershell
 dotnet build
 dotnet run
-dotnet clean src/UniGetUI.sln -p:Platform=x64
-dotnet run --project scripts/UniGetUI.Tooling -- test-publish
-dotnet run --project scripts/UniGetUI.Tooling -- release
+dotnet run --file scripts/Release.cs
+dotnet run --file scripts/TestPublish.cs
 ```
 
-The tooling also manages version numbers, checks the bundled translations, and updates contributors. Run `dotnet run --project scripts/UniGetUI.Tooling -- --help` for the command list. Use `dotnet format scripts/UniGetUI.Tooling` to format the tooling project.
+### Set the version
+
+```powershell
+dotnet run --file scripts/SetVersion.cs -- --bump patch
+```
+
+Use `--bump minor` or `--bump major` for other increments, or pass `MAJOR.MINOR.PATCH` directly. Commit the version files before running the tag and push commands printed by `--bump`.
+
+### Repository maintenance
+
+```powershell
+dotnet run --file scripts/Translations.cs -- report
+dotnet run --file scripts/Translations.cs -- verify
+dotnet run --file scripts/Contributors.cs
+```

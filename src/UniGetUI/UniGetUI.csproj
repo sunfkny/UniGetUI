@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="StopRunningApp.targets" />
 
@@ -23,15 +23,15 @@
 </PropertyGroup>
 
     <PropertyGroup>
-      <UniGetUIToolingProject>../../scripts/UniGetUI.Tooling/UniGetUI.Tooling.csproj</UniGetUIToolingProject>
+      <BuildScripts>$(MSBuildProjectDirectory)/../../scripts</BuildScripts>
       <DefaultItemExcludes>$(DefaultItemExcludes);Generated Files\Secrets.Generated.cs</DefaultItemExcludes>
   </PropertyGroup>
     
-    <Target Name="GenerateBuildInfo" BeforeTargets="BeforeBuild">
+    <Target Name="GenerateBuildInfo" BeforeTargets="BeforeBuild" DependsOnTargets="InitializeSourceControlInformation">
         <PropertyGroup>
             <GeneratedBuildInfoFile>$(IntermediateOutputPath)Generated Files/Secrets.Generated.cs</GeneratedBuildInfoFile>
         </PropertyGroup>
-        <Exec Command="dotnet run --project &quot;$(UniGetUIToolingProject)&quot; --configuration $(Configuration) -- secrets &quot;$(GeneratedBuildInfoFile)&quot;" />
+        <Exec Command="dotnet run --file &quot;$(BuildScripts)/BuildInfo.cs&quot; -- &quot;$(GeneratedBuildInfoFile)&quot; &quot;$(SourceRevisionId)&quot;" />
         <ItemGroup>
             <Compile Include="**/*$(DefaultLanguageSourceExtension)"
                      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**;@(Compile)" />
@@ -41,7 +41,7 @@
     </Target>
 
   <Target Name="PostBuildGenerateIntegrityTree" AfterTargets="PostBuildEvent">
-    <Exec Command="dotnet run --project &quot;$(UniGetUIToolingProject)&quot; --configuration $(Configuration) --no-build -- integrity &quot;$(OutputPath)/.&quot;" />
+    <Exec Command="dotnet run --file &quot;$(BuildScripts)/Integrity.cs&quot; -- &quot;$(OutputPath)/.&quot;" />
   </Target>
 
     <ItemGroup>

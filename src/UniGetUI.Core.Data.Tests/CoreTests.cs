@@ -23,7 +23,6 @@
         public void CheckOtherAttributes()
         {
             Assert.NotEmpty(CoreData.VersionName);
-            Assert.NotEqual(0, CoreData.BuildNumber);
             Assert.NotEqual(0, CoreData.UpdatesAvailableNotificationTag);
 
             Assert.True(Directory.Exists(CoreData.UniGetUIExecutableDirectory), "Directory where the executable is located does not exist");

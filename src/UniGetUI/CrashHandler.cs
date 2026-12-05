@@ -129,7 +129,7 @@ public static class CrashHandler
                     Windows version: {{Environment.OSVersion.VersionString}}
                     Language: {{LangName}}
                     APP Version: {{CoreData.VersionName}}
-                    APP Build number: {{CoreData.BuildNumber}}
+                    APP Source commit: {{Services.BuildInfo.CommitId}}
                     Executable: {{Environment.ProcessPath}}
                     Command-line arguments: {{Environment.CommandLine}}
 

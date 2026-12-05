@@ -1,10 +1,24 @@
+#!/usr/bin/env dotnet
+#:property PublishAot=false
+
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace UniGetUI.Tooling;
+string root = Directory.GetCurrentDirectory();
+switch (args)
+{
+    case ["report"]:
+        Translations.Report(root);
+        return 0;
+    case ["verify"]:
+        return Translations.Verify(root) ? 0 : 1;
+    default:
+        Console.Error.WriteLine("Usage: translations report|verify");
+        return 1;
+}
 
-internal static class RepositoryMaintenance
+internal static class Translations
 {
     private const string LanguageDirectory = "src/UniGetUI.Core.LanguageEngine/Assets/Languages";
     private const string CreditsKey = "0 0 0 Contributors, please add your names/usernames separated by comas (for credit purposes). DO NOT Translate this entry";
@@ -13,37 +27,9 @@ internal static class RepositoryMaintenance
     private static readonly HashSet<string> TranslatedAttributes =
         new(["Text", "ButtonText", "CheckboxText", "WarningText", "UnderText", "Placeholder"], StringComparer.Ordinal);
 
-    public static async Task UpdateContributorsAsync(string root)
-    {
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("UniGetUI-Tooling");
-        List<string> contributors = [];
-        for (int page = 1; ; page++)
-        {
-            string url = $"https://api.github.com/repos/sunfkny/UniGetUI/contributors?anon=1&per_page=100&page={page}";
-            using Stream response = await http.GetStreamAsync(url);
-            using JsonDocument document = await JsonDocument.ParseAsync(response);
-            foreach (JsonElement item in document.RootElement.EnumerateArray())
-            {
-                if (item.TryGetProperty("type", out JsonElement type) && type.GetString() == "User"
-                    && item.TryGetProperty("login", out JsonElement value) && value.GetString() is { Length: > 0 } login)
-                {
-                    contributors.Add(login.Equals("marticliment", StringComparison.OrdinalIgnoreCase) ? "Martí Climent" : login);
-                }
-            }
 
-            if (document.RootElement.GetArrayLength() < 100)
-                break;
-        }
 
-        if (contributors.Count == 0)
-            throw new InvalidDataException("GitHub returned no contributors.");
-
-        File.WriteAllLines(Path.Combine(root, "src/UniGetUI.Core.Data/Assets/Data/Contributors.list"),
-            contributors.Distinct(StringComparer.OrdinalIgnoreCase));
-    }
-
-    public static void ReportTranslations(string root)
+    public static void Report(string root)
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
         var sourceOptions = new EnumerationOptions
@@ -95,7 +81,7 @@ internal static class RepositoryMaintenance
         }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    public static bool VerifyTranslations(string root)
+    public static bool Verify(string root)
     {
         bool valid = true;
         foreach (string file in Directory.EnumerateFiles(Path.Combine(root, LanguageDirectory), "lang_*.json"))

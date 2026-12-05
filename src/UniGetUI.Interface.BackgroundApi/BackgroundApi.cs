@@ -115,7 +115,7 @@ namespace UniGetUI.Interface
                 return;
             }
 
-            await context.Response.WriteAsync(CoreData.BuildNumber.ToString());
+            await context.Response.WriteAsync(CoreData.VersionName);
         }
 
         private async Task WIDGETS_V1_GetUpdates(HttpContext context)

@@ -103,7 +103,8 @@ namespace UniGetUI
 
                 Logger.ImportantInfo(textart);
                 Logger.ImportantInfo("  ");
-                Logger.ImportantInfo($"Build {CoreData.BuildNumber}");
+                if (Services.BuildInfo.CommitId.Length != 0)
+                    Logger.ImportantInfo($"Commit {Services.BuildInfo.CommitId}");
                 Logger.ImportantInfo($"Data directory {CoreData.UniGetUIDataDirectory}");
                 Logger.ImportantInfo($"Encoding Code Page set to {CoreData.CODE_PAGE}");
 
