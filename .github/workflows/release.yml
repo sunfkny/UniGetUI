@@ -1,0 +1,62 @@
+name: Release Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  build:
+    name: Build x64 release
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build unsigned release
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $expectedHash = '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0'
+          if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw 'Inno Setup installer SHA-256 does not match.'
+          }
+
+          $innoDirectory = Join-Path $env:RUNNER_TEMP 'Inno Setup 7'
+          $options = @('/VERYSILENT', '/CURRENTUSER', '/NORESTART', "/DIR=`"$innoDirectory`"")
+          $setup = Start-Process -FilePath $installer -ArgumentList $options -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode -ne 0) {
+            throw "Inno Setup installation failed with exit code $($setup.ExitCode)."
+          }
+
+          $compiler = Join-Path $innoDirectory 'ISCC.exe'
+          dotnet run --project scripts/UniGetUI.Tooling -- release --inno-compiler $compiler
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: UniGetUI-x64
+          path: |
+            output/UniGetUI.x64.zip
+            output/UniGetUI.Installer.exe
+          if-no-files-found: error
+          compression-level: 0
