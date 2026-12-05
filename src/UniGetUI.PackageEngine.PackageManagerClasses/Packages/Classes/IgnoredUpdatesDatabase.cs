@@ -1,3 +1,4 @@
+using System.Globalization;
 using UniGetUI.Core.Logging;
 using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.Tools;
@@ -17,7 +18,7 @@ public static class IgnoredUpdatesDatabase
         public string GetDateFromNow()
         {
             DateTime NewTime = DateTime.Now.AddDays(_daysTill);
-            return NewTime.ToString("yyyy-MM-dd");
+            return NewTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         public void Parse(string Date)
@@ -68,9 +69,9 @@ public static class IgnoredUpdatesDatabase
         }
     }
 
-    public static IReadOnlyDictionary<string, string> GetDatabase()
+    public static IReadOnlyDictionary<string, string?> GetDatabase()
     {
-        return Settings.GetDictionary<string, string>(Settings.K.IgnoredPackageUpdates) ?? new Dictionary<string, string>();
+        return Settings.GetDictionary<string, string>(Settings.K.IgnoredPackageUpdates) ?? new Dictionary<string, string?>();
     }
 
     public static string GetIgnoredIdForPackage(IPackage package)
@@ -112,6 +113,7 @@ public static class IgnoredUpdatesDatabase
     /// A package version is considered ignored when:
     ///     a) All versions for that package are ignored.
     ///     b) That specific version is ignored
+    ///     c) Updates are paused or the version is below a saved version limit.
     ///
     /// You may use the wildcard (`*`) as the version to check if
     /// all versions are ignored.
@@ -123,19 +125,21 @@ public static class IgnoredUpdatesDatabase
     {
         string? ignoredVersion = Settings.GetDictionaryItem<string, string>(Settings.K.IgnoredPackageUpdates, ignoredId);
 
-        if (ignoredVersion != null && ignoredVersion.StartsWith("<"))
+        if (ignoredVersion != null && ignoredVersion.StartsWith('<'))
         {
-            try
+            string limit = ignoredVersion[1..].Trim();
+            if (DateTime.TryParseExact(limit, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime ignoreDate))
             {
-                var ignoreDate = DateTime.ParseExact(ignoredVersion[1..], "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-                if (ignoreDate > DateTime.Now) return true;
+                if (ignoreDate > DateTime.Now)
+                    return true;
+
                 Remove(ignoredId);
+                return false;
             }
-            catch (FormatException ex)
-            {
-                Logger.Error($"Couldn't parse update ignoration {ignoredVersion}:");
-                Logger.Error(ex);
-            }
+
+            return Version.TryParse(limit, out _) && Version.TryParse(version.TrimStart('v', 'V'), out _)
+                && CoreTools.VersionStringToStruct(version) < CoreTools.VersionStringToStruct(limit);
         }
 
         // Check if the package is ignored
