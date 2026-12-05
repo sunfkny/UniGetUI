@@ -19,12 +19,9 @@ namespace UniGetUI.Interface.Pages.AboutPages
             InitializeComponent();
             foreach (string contributor in ContributorsData.Contributors)
             {
-                Person person = new(
-                    Name: "@" + contributor,
-                    ProfilePicture: new Uri("https://github.com/" + contributor + ".png"),
-                    GitHubUrl: new Uri("https://github.com/" + contributor)
-                );
-                ContributorList.Add(person);
+                ContributorList.Add(contributor == "Martí Climent"
+                    ? new Person(contributor)
+                    : new Person("@" + contributor, GitHubUrl: new Uri("https://github.com/" + contributor)));
             }
         }
     }

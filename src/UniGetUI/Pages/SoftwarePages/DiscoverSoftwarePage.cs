@@ -11,7 +11,6 @@ using UniGetUI.PackageEngine.PackageLoader;
 using Windows.System;
 using Windows.UI.Text;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.Pages.DialogPages;
 using Microsoft.UI.Xaml.Input;
 
@@ -116,7 +115,7 @@ namespace UniGetUI.Interface.SoftwarePages
                 Text = CoreTools.AutoTranslated("Download installer"),
                 IconName = IconType.Download
             };
-            MenuDownloadInstaller.Click += (_, _) => _ = MainApp.Operations.AskLocationAndDownload(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH);
+            MenuDownloadInstaller.Click += (_, _) => _ = MainApp.Operations.AskLocationAndDownload(SelectedItem);
             menu.Items.Add(MenuDownloadInstaller);
 
             menu.Items.Add(new MenuFlyoutSeparator { Height = 5 });
@@ -169,7 +168,6 @@ namespace UniGetUI.Interface.SoftwarePages
 
             AppBarButton ExportSelection = new();
 
-            AppBarButton HelpButton = new();
 
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(InstallationSettings);
@@ -178,8 +176,6 @@ namespace UniGetUI.Interface.SoftwarePages
             ToolBar.PrimaryCommands.Add(SharePackage);
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(ExportSelection);
-            ToolBar.PrimaryCommands.Add(new AppBarSeparator());
-            ToolBar.PrimaryCommands.Add(HelpButton);
 
             Dictionary<DependencyObject, string> Labels = new()
             {   // Entries with a trailing space are collapsed
@@ -192,7 +188,6 @@ namespace UniGetUI.Interface.SoftwarePages
                 { PackageDetails,         " " + CoreTools.Translate("Package details") },
                 { SharePackage,           " " + CoreTools.Translate("Share") },
                 { ExportSelection,        CoreTools.Translate("Add selection to bundle") },
-                { HelpButton,             CoreTools.Translate("Help") }
             };
 
             Dictionary<DependencyObject, IconType> Icons = new()
@@ -205,21 +200,19 @@ namespace UniGetUI.Interface.SoftwarePages
                 { PackageDetails,       IconType.Info_Round },
                 { SharePackage,         IconType.Share },
                 { ExportSelection,      IconType.AddTo },
-                { HelpButton,           IconType.Help }
             };
 
             ApplyTextAndIconsToToolbar(Labels, Icons);
 
-            PackageDetails.Click += (_, _) => ShowDetailsForPackage(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH);
+            PackageDetails.Click += (_, _) => ShowDetailsForPackage(SelectedItem);
             ExportSelection.Click += ExportSelection_Click;
-            HelpButton.Click += (_, _) => MainApp.Instance.MainWindow.NavigationPage.ShowHelp();
             InstallationSettings.Click += (_, _) => _ = ShowInstallationOptionsForPackage(SelectedItem);
 
-            MainToolbarButton.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.DIRECT_SEARCH);
-            InstallAsAdmin.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.DIRECT_SEARCH, elevated: true);
-            InstallSkipHash.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.DIRECT_SEARCH, no_integrity: true);
-            InstallInteractive.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.DIRECT_SEARCH, interactive: true);
-            DownloadInstallers.Click += (_, _) => _ = MainApp.Operations.Download(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.DIRECT_SEARCH);
+            MainToolbarButton.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages());
+            InstallAsAdmin.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), elevated: true);
+            InstallSkipHash.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), no_integrity: true);
+            InstallInteractive.Click += (_, _) => MainApp.Operations.Install(FilteredPackages.GetCheckedPackages(), interactive: true);
+            DownloadInstallers.Click += (_, _) => _ = MainApp.Operations.Download(FilteredPackages.GetCheckedPackages());
 
             SharePackage.Click += (_, _) => DialogHelper.SharePackage(SelectedItem);
         }
@@ -275,7 +268,7 @@ namespace UniGetUI.Interface.SoftwarePages
 
         private void MenuDetails_Invoked(object sender, RoutedEventArgs e)
         {
-            ShowDetailsForPackage(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH);
+            ShowDetailsForPackage(SelectedItem);
         }
 
         private void MenuShare_Invoked(object sender, RoutedEventArgs e)
@@ -287,16 +280,16 @@ namespace UniGetUI.Interface.SoftwarePages
         }
 
         private void MenuInstall_Invoked(object sender, RoutedEventArgs e)
-            => _ = MainApp.Operations.Install(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH);
+            => _ = MainApp.Operations.Install(SelectedItem);
 
         private void MenuSkipHash_Invoked(object sender, RoutedEventArgs e)
-            => _ = MainApp.Operations.Install(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH, no_integrity: true);
+            => _ = MainApp.Operations.Install(SelectedItem, no_integrity: true);
 
         private void MenuInteractive_Invoked(object sender, RoutedEventArgs e)
-            => _ = MainApp.Operations.Install(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH, interactive: true);
+            => _ = MainApp.Operations.Install(SelectedItem, interactive: true);
 
         private void MenuAsAdmin_Invoked(object sender, RoutedEventArgs e)
-            => _ = MainApp.Operations.Install(SelectedItem, TEL_InstallReferral.DIRECT_SEARCH, elevated: true);
+            => _ = MainApp.Operations.Install(SelectedItem, elevated: true);
 
         private void MenuInstallSettings_Invoked(object sender, RoutedEventArgs e)
             => _ = ShowInstallationOptionsForPackage(SelectedItem);

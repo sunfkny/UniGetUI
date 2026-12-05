@@ -10,7 +10,7 @@ namespace UniGetUI.Core.Data
         public const string VersionName = "3.3.7"; // Do not modify this line, use file scripts/apply_versions.py
         public const int BuildNumber = 106; // Do not modify this line, use file scripts/apply_versions.py
 
-        public const string UserAgentString = $"UniGetUI/{VersionName} (https://marticliment.com/unigetui/; contact@marticliment.com)";
+        public const string UserAgentString = $"UniGetUI/{VersionName}";
 
         public const string AppIdentifier = "MartiCliment.UniGetUI";
         public const string MainWindowIdentifier = "MartiCliment.UniGetUI.MainInterface";
@@ -206,7 +206,6 @@ namespace UniGetUI.Core.Data
         /// <summary>
         /// The ID of the notification that is used to inform the user that UniGetUI can be updated
         /// </summary>
-        public const int UniGetUICanBeUpdated = 1235;
         /// <summary>
         /// The ID of the notification that is used to inform the user that shortcuts are available for deletion
         /// </summary>

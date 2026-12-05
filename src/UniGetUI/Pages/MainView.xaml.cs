@@ -37,7 +37,6 @@ namespace UniGetUI.Interface
         OwnLog,
         ManagerLog,
         OperationHistory,
-        Help,
         Null // Used for initializers
     }
 
@@ -52,7 +51,6 @@ namespace UniGetUI.Interface
         private UniGetUILogPage? UniGetUILogPage;
         private ManagerLogsPage? ManagerLogPage;
         private OperationHistoryPage? OperationHistoryPage;
-        private HelpPage? HelpPage;
 
         private PageType OldPage_t = PageType.Null;
         private PageType CurrentPage_t = PageType.Null;
@@ -88,10 +86,6 @@ namespace UniGetUI.Interface
                 if (e.Key is VirtualKey.Tab && IS_CONTROL_PRESSED)
                 {
                     NavigateTo(IS_SHIFT_PRESSED ? GetPreviousPage(CurrentPage_t) : GetNextPage(CurrentPage_t));
-                }
-                else if (!IS_CONTROL_PRESSED && !IS_SHIFT_PRESSED && e.Key == VirtualKey.F1)
-                {
-                    NavigateTo(PageType.Help);
                 }
                 else if ((e.Key is VirtualKey.Q or VirtualKey.W) && IS_CONTROL_PRESSED)
                 {
@@ -155,10 +149,6 @@ namespace UniGetUI.Interface
             UpdateOperationsLayout();
             MainApp.Operations._operationList.CollectionChanged += (_, _) => UpdateOperationsLayout();
 
-            if (!Settings.Get(Settings.K.ShownTelemetryBanner))
-            {
-                DialogHelper.ShowTelemetryBanner();
-            }
 
             if (!Settings.Get(Settings.K.CollapseNavMenuOnWideScreen))
             {
@@ -192,7 +182,6 @@ namespace UniGetUI.Interface
                 PageType.OwnLog => UniGetUILogPage ??= new UniGetUILogPage(),
                 PageType.ManagerLog => ManagerLogPage ??= new ManagerLogsPage(),
                 PageType.OperationHistory => OperationHistoryPage ??= new OperationHistoryPage(),
-                PageType.Help => HelpPage ??= new HelpPage(),
                 PageType.Null => throw new InvalidCastException("Page type is Null"),
                 _ => throw new InvalidDataException($"Unknown page type {type}")
             };
@@ -212,7 +201,6 @@ namespace UniGetUI.Interface
                 PageType.OperationHistory => PageType.Discover,
                 PageType.OwnLog => PageType.Discover,
                 PageType.ManagerLog => PageType.Discover,
-                PageType.Help => PageType.Discover,
                 PageType.Null => PageType.Discover,
                 _ => throw new InvalidDataException($"Unknown page type {type}")
             };
@@ -232,7 +220,6 @@ namespace UniGetUI.Interface
                 PageType.OperationHistory => PageType.Discover,
                 PageType.OwnLog => PageType.Discover,
                 PageType.ManagerLog => PageType.Discover,
-                PageType.Help => PageType.Discover,
                 PageType.Null => PageType.Discover,
                 _ => throw new InvalidDataException($"Unknown page type {type}")
             };
@@ -332,7 +319,7 @@ namespace UniGetUI.Interface
         }
 
         private void ReleaseNotesMenu_Click(object sender, RoutedEventArgs e)
-            => _ = DialogHelper.ShowReleaseNotes();
+            => CoreTools.Launch(ProjectRepository.GetUri("releases/tag/" + Uri.EscapeDataString(CoreData.VersionName)).AbsoluteUri);
 
         private void OperationHistoryMenu_Click(object sender, RoutedEventArgs e)
             => NavigateTo(PageType.OperationHistory);
@@ -358,15 +345,6 @@ namespace UniGetUI.Interface
 
         public void UniGetUILogs_Click(object sender, RoutedEventArgs e)
             => NavigateTo(PageType.OwnLog);
-
-        private void HelpMenu_Click(object sender, RoutedEventArgs e)
-            => ShowHelp();
-
-        public void ShowHelp(string uriAttachment = "")
-        {
-            NavigateTo(PageType.Help);
-            HelpPage?.NavigateTo(uriAttachment);
-        }
 
         private void QuitUniGetUI_Click(object sender, RoutedEventArgs e)
             => MainApp.Instance.DisposeAndQuit();

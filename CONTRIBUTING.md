@@ -14,7 +14,7 @@ This repository **respects** people, regardless of their race, gender, religion,
 Before reading: All of the rules below are guidelines, which means that they should be followed when possible. Please do not take them literally.
 
 ## Discussions:
- - This is the place to post any questions/doubts regarding UniGetUI. Issues and feature requests should be posted in the [issues section](https://github.com/marticliment/UniGetUI/issues).
+ - This is the place to post any questions/doubts regarding UniGetUI. Issues and feature requests should be posted in the [issues section](https://github.com/sunfkny/UniGetUI/issues).
 
 ## Issues and feature requests:
 
@@ -44,6 +44,7 @@ Before reading: All of the rules below are guidelines, which means that they sho
    - Incorrect usage: `updates_count = 0`, `def searchforupdates(package_manager):`
  - Constants should be written in capital letters, using underscores for spaces:
    - Example: `SYSTEM_DEFAULT_LOCALE = "ca-ES"`
+ - Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for Windows builds and Python scripts. Run scripts with `uv run --no-project scripts/<script>.py` and format them with `uvx ruff format scripts`.
  - Please specify, when possible, variable data types and function return types. More info [here](https://python.plainenglish.io/specifying-data-types-in-python-c182fda3bf43)
  - Try to add spaces and empty newlines to make code more human-readable.
 

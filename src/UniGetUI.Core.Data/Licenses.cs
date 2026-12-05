@@ -36,7 +36,6 @@ namespace UniGetUI.Core.Data
         };
 
         public static Dictionary<string, Uri> LicenseURLs = new(){
-            {"UniGetUI",                new Uri("https://github.com/marticliment/WingetUI/blob/main/LICENSE")},
 
             // C# Libraries
             {"Pickers",                 new Uri("https://github.com/PavlikBender/Pickers/blob/master/LICENSE")},
@@ -54,7 +53,7 @@ namespace UniGetUI.Core.Data
             {"Chocolatey",              new Uri("https://github.com/chocolatey/choco/blob/develop/LICENSE")},
             {"npm",                     new Uri("https://github.com/npm/cli/blob/latest/LICENSE")},
             {"Pip",                     new Uri("https://github.com/pypa/pip/blob/main/LICENSE.txt")},
-            {"parse_pip_search",        new Uri("https://github.com/marticliment/parseable_pip_search/blob/master/LICENSE.md")},
+            {"parse_pip_search",        new Uri("https://spdx.org/licenses/MIT.html")},
             {".NET SDK",                new Uri("https://github.com/dotnet/sdk/blob/main/LICENSE.TXT")},
             {"PowerShell Gallery",      new Uri("https://www.powershellgallery.com/")},
             {"Cargo",                   new Uri("https://github.com/rust-lang/cargo/blob/master/LICENSE-MIT")},
@@ -64,12 +63,11 @@ namespace UniGetUI.Core.Data
 
             // Other
             {"GSudo",                   new Uri("https://github.com/gerardog/gsudo/blob/master/LICENSE.txt")},
-            {"UniGetUI Elevator",       new Uri("https://github.com/marticliment/GSudo-for-UniGetUI/blob/main/LICENSE.txt")},
+            {"UniGetUI Elevator",       new Uri("https://spdx.org/licenses/MIT.html")},
             {"Icons",                   new Uri("https://icons8.com/license")},
         };
 
         public static Dictionary<string, Uri> HomepageUrls = new(){
-            {"UniGetUI",                new Uri("https://marticliment.com/unigetui")},
 
             // C# Libraries
             {"Pickers",                 new Uri("https://github.com/PavlikBender/Pickers/")},
@@ -87,7 +85,6 @@ namespace UniGetUI.Core.Data
             {"Chocolatey",              new Uri("https://github.com/chocolatey/choco/")},
             {"npm",                     new Uri("https://github.com/npm/cli/")},
             {"Pip",                     new Uri("https://github.com/pypa/pip/")},
-            {"parse_pip_search",        new Uri("https://github.com/marticliment/parseable_pip_search/")},
             {".NET SDK",                new Uri("https://dotnet.microsoft.com/")},
             {"PowerShell Gallery",      new Uri("https://www.powershellgallery.com/")},
             {"Cargo",                   new Uri("https://github.com/rust-lang/cargo")},
@@ -97,7 +94,6 @@ namespace UniGetUI.Core.Data
 
             // Other
             {"GSudo",                   new Uri("https://github.com/gerardog/gsudo/")},
-            {"UniGetUI Elevator",       new Uri("https://github.com/marticliment/GSudo-for-UniGetUI/")},
             {"Icons",                   new Uri("https://icons8.com")},
         };
 

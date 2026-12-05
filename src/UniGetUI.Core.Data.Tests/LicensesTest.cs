@@ -9,7 +9,7 @@ namespace UniGetUI.Core.Data.Tests
 
             foreach (string library in LicenseData.LicenseNames.Keys)
             {
-                if (!LicenseData.LicenseURLs.ContainsKey(library))
+                if (library != "UniGetUI" && !LicenseData.LicenseURLs.ContainsKey(library))
                 {
                     MissingUrls.Add(library);
                 }
@@ -25,7 +25,8 @@ namespace UniGetUI.Core.Data.Tests
 
             foreach (string library in LicenseData.LicenseNames.Keys)
             {
-                if (!LicenseData.HomepageUrls.ContainsKey(library))
+                if (library is not ("UniGetUI" or "parse_pip_search" or "UniGetUI Elevator")
+                    && !LicenseData.HomepageUrls.ContainsKey(library))
                 {
                     MissingUrls.Add(library);
                 }

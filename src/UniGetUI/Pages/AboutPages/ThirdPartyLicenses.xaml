@@ -60,6 +60,7 @@
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Content="{x:Bind HomepageText}"
+                                IsEnabled="{x:Bind HasHomepage}"
                                 NavigateUri="{x:Bind HomepageUrl}" />
                         </Grid>
                     </DataTemplate>

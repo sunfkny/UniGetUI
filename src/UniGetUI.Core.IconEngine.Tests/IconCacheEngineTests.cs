@@ -1,16 +1,28 @@
+using System.Security.Cryptography;
 using UniGetUI.Core.Data;
+using UniGetUI.Tests;
 
 namespace UniGetUI.Core.IconEngine.Tests
 {
     public static class IconCacheEngineTests
     {
+        private static readonly byte[] Icon = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "icon.png"));
+        private static readonly byte[] AlternateIcon = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "icon_old.png"));
+
+        private static LoopbackHttpServer CreateServer() => new(new Dictionary<string, byte[]>
+        {
+            ["icon.png"] = Icon,
+            ["icon_old.png"] = AlternateIcon
+        });
+
         [Fact]
         public static void TestCacheEngineForSha256()
         {
-            Uri ICON_1 = new Uri("https://marticliment.com/resources/unigetui.png");
-            byte[] HASH_1 = [0xB7, 0x41, 0xC3, 0x18, 0xBF, 0x2B, 0x07, 0xAA, 0x92, 0xB2, 0x7A, 0x1B, 0x4D, 0xC5, 0xEE, 0xC4, 0xD1, 0x9B, 0x22, 0xD4, 0x0A, 0x13, 0x26, 0xA7, 0x45, 0xA4, 0xA7, 0xF5, 0x81, 0x8E, 0xAF, 0xFF];
-            Uri ICON_2 = new Uri("https://marticliment.com/resources/elevenclock.png");
-            byte[] HASH_2 = [0x9E, 0xB8, 0x7A, 0x5A, 0x64, 0xCA, 0x6D, 0x8D, 0x0A, 0x7B, 0x98, 0xC5, 0x4F, 0x6A, 0x58, 0x72, 0xFD, 0x94, 0xC9, 0xA6, 0x82, 0xB3, 0x2B, 0x90, 0x70, 0x66, 0x66, 0x1C, 0xBF, 0x81, 0x97, 0x97];
+            using var server = CreateServer();
+            Uri ICON_1 = server.GetUri("icon.png");
+            byte[] HASH_1 = SHA256.HashData(Icon);
+            Uri ICON_2 = server.GetUri("icon_old.png");
+            byte[] HASH_2 = SHA256.HashData(AlternateIcon);
 
             string managerName = "TestManager";
             string packageId = "Package55";
@@ -61,7 +73,8 @@ namespace UniGetUI.Core.IconEngine.Tests
         [Fact]
         public static void TestCacheEngineForPackageVersion()
         {
-            Uri URI = new Uri("https://marticliment.com/resources/unigetui.png");
+            using var server = CreateServer();
+            Uri URI = server.GetUri("icon.png");
             string VERSION = "v3.01";
             string MANAGER_NAME = "TestManager";
             string PACKAGE_ID = "Package2";
@@ -106,8 +119,9 @@ namespace UniGetUI.Core.IconEngine.Tests
         [Fact]
         public static void TestCacheEngineForIconUri()
         {
-            Uri URI_1 = new Uri("https://marticliment.com/resources/unigetui.png");
-            Uri URI_2 = new Uri("https://marticliment.com/resources/elevenclock.png");
+            using var server = CreateServer();
+            Uri URI_1 = server.GetUri("icon.png");
+            Uri URI_2 = server.GetUri("icon_old.png");
             string managerName = "TestManager";
             string packageId = "Package12";
 
@@ -151,10 +165,11 @@ namespace UniGetUI.Core.IconEngine.Tests
         [Fact]
         public static void TestCacheEngineForPackageSize()
         {
-            Uri ICON_1 = new Uri("https://marticliment.com/resources/unigetui.png");
-            int ICON_1_SIZE = 19788;
-            Uri ICON_2 = new Uri("https://marticliment.com/resources/elevenclock.png");
-            int ICON_2_SIZE = 19747;
+            using var server = CreateServer();
+            Uri ICON_1 = server.GetUri("icon.png");
+            int ICON_1_SIZE = Icon.Length;
+            Uri ICON_2 = server.GetUri("icon_old.png");
+            int ICON_2_SIZE = AlternateIcon.Length;
             string managerName = "TestManager";
             string packageId = "Package3";
 

@@ -238,20 +238,6 @@ begin
 end;
 
 
-procedure Dependency_AddWebView2;
-begin
-  // https://developer.microsoft.com/en-us/microsoft-edge/webview2
-  if not RegValueExists(HKLM, Dependency_String('SOFTWARE', 'SOFTWARE\WOW6432Node') + '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv') then begin
-    Dependency_Add('MicrosoftEdgeWebview2Setup.exe',
-      '/silent /install',
-      'WebView2 Runtime (x64)',
-      'https://go.microsoft.com/fwlink/?linkid=2124701',
-      '', False, False);
-  end;
-end;
-
-
-
 [Files]
 #ifdef Dependency_Path_NetCoreCheck
 ; download netcorecheck_x64.exe: https://www.nuget.org/packages/Microsoft.NET.Tools.NETCoreCheck.x64

@@ -19,7 +19,6 @@ using UniGetUI.Interface.Widgets;
 using UniGetUI.PackageEngine.Operations;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.PackageEngine;
 using UniGetUI.PackageEngine.PackageLoader;
 
@@ -551,7 +550,7 @@ public partial class OperationControl: INotifyPropertyChanged
                 {
                     callback();
                     this.Close();
-                    _ = MainApp.Operations.Install(packageOp.Package, TEL_InstallReferral.ALREADY_INSTALLED, ignoreParallel: true);
+                    _ = MainApp.Operations.Install(packageOp.Package, ignoreParallel: true);
                 };
                 retryOptionsMenu.Add(reinstall);
 
@@ -562,7 +561,7 @@ public partial class OperationControl: INotifyPropertyChanged
                     callback();
                     this.Close();
                     var op = await MainApp.Operations.Uninstall(packageOp.Package, ignoreParallel: true);
-                    _ = MainApp.Operations.Install(packageOp.Package, TEL_InstallReferral.ALREADY_INSTALLED, ignoreParallel: true, req: op);
+                    _ = MainApp.Operations.Install(packageOp.Package, ignoreParallel: true, req: op);
                 };
                 retryOptionsMenu.Add(uninstallReinstall);
 
@@ -607,7 +606,7 @@ public partial class OperationControl: INotifyPropertyChanged
             };
             details.Click += (_, _) =>
             {
-                _ = DialogHelper.ShowPackageDetails(packageOp.Package, OperationType.None, TEL_InstallReferral.DIRECT_SEARCH);
+                _ = DialogHelper.ShowPackageDetails(packageOp.Package, OperationType.None);
             };
             optionsMenu.Add(details);
 

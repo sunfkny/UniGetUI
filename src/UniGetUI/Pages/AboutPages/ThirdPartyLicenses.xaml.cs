@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using UniGetUI.Core.Data;
+using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.Tools;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -19,6 +20,7 @@ namespace UniGetUI.Interface.Pages.AboutPages
         public Uri? LicenseURL { get; set; }
         public string HomepageText { get; set; } = "";
         public Uri? HomepageUrl { get; set; }
+        public bool HasHomepage => HomepageUrl is not null;
     }
 
     public sealed partial class ThirdPartyLicenses : Page
@@ -34,8 +36,8 @@ namespace UniGetUI.Interface.Pages.AboutPages
                 {
                     Name = license,
                     License = LicenseData.LicenseNames[license],
-                    LicenseURL = LicenseData.LicenseURLs[license],
-                    HomepageUrl = LicenseData.HomepageUrls[license],
+                    LicenseURL = license == "UniGetUI" ? ProjectRepository.GetUri("blob/main/LICENSE") : LicenseData.LicenseURLs[license],
+                    HomepageUrl = license == "UniGetUI" ? ProjectRepository.GetUri() : LicenseData.HomepageUrls.GetValueOrDefault(license),
                     HomepageText = CoreTools.Translate("{0} homepage", license)
                 });
             }

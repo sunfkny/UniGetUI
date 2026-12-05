@@ -300,18 +300,6 @@ public static partial class DialogHelper
         await ShowDialogAsync(AboutDialog);
     }
 
-    public static async Task ShowReleaseNotes()
-    {
-        ContentDialog NotesDialog = DialogFactory.Create_AsWindow(true);
-
-        NotesDialog.Title = CoreTools.Translate("Release notes");
-        ReleaseNotes notes = new();
-        notes.Close += (_, _) => NotesDialog.Hide();
-        NotesDialog.Content = notes;
-        await ShowDialogAsync(NotesDialog);
-        notes.Dispose();
-    }
-
     public static async Task HandleBrokenWinGet()
     {
         bool bannerWasOpen = false;
@@ -389,113 +377,6 @@ public static partial class DialogHelper
             c.DefaultButton = ContentDialogButton.None;
             await ShowDialogAsync(c);
         }
-
-    }
-
-    public static async Task ShowTelemetryDialog()
-    {
-        var dialog = DialogFactory.Create();
-        dialog.Title = CoreTools.Translate("Share anonymous usage data");
-
-        var MessageBlock = new RichTextBlock();
-        dialog.Content = MessageBlock;
-
-        var p = new Paragraph();
-        MessageBlock.Blocks.Add(p);
-
-        p.Inlines.Add(new Run
-        {
-            Text = CoreTools.Translate("UniGetUI collects anonymous usage data with the sole purpose of understanding and improving the user experience.")
-        });
-        p.Inlines.Add(new LineBreak());
-        p.Inlines.Add(new Run
-        {
-            Text = CoreTools.Translate("No personal information is collected nor sent, and the collected data is anonimized, so it can't be back-tracked to you.")
-        });
-        p.Inlines.Add(new LineBreak());
-        p.Inlines.Add(new LineBreak());
-        var link = new Hyperlink { NavigateUri = new Uri("https://www.marticliment.com/unigetui/privacy/"), };
-        link.Inlines.Add(new Run
-        {
-            Text = CoreTools.Translate("More details about the shared data and how it will be processed"),
-        });
-
-        p.Inlines.Add(link);
-        p.Inlines.Add(new LineBreak());
-        p.Inlines.Add(new LineBreak());
-        p.Inlines.Add(new Run
-        {
-            Text = CoreTools.Translate("Do you accept that UniGetUI collects and sends anonymous usage statistics, with the sole purpose of understanding and improving the user experience?"),
-            FontWeight = FontWeights.SemiBold
-        });
-
-        dialog.SecondaryButtonText = CoreTools.Translate("Decline");
-        dialog.PrimaryButtonText = CoreTools.Translate("Accept");
-        dialog.DefaultButton = ContentDialogButton.Primary;
-        dialog.Closing += (_, e) =>
-        {
-            if (e.Result == ContentDialogResult.None) e.Cancel = true;
-        };
-
-        var res = await ShowDialogAsync(dialog);
-
-        if (res is ContentDialogResult.Primary)
-        {
-            Settings.Set(Settings.K.DisableTelemetry, false);
-        }
-        else
-        {
-            Settings.Set(Settings.K.DisableTelemetry, true);
-        }
-    }
-
-    public static void ShowTelemetryBanner()
-    {
-        Window.TelemetryWarner.Title = CoreTools.Translate("Share anonymous usage data");
-        Window.TelemetryWarner.Message = CoreTools.Translate("UniGetUI collects anonymous usage data in order to improve the user experience.");
-        Window.TelemetryWarner.IsOpen = true;
-
-        Window.TelemetryWarner.IsClosable = true;
-        Window.TelemetryWarner.Visibility = Visibility.Visible;
-
-        var AcceptBtn = new Button()
-        {
-            Content = CoreTools.Translate("Accept"),
-            Style = Application.Current.Resources["AccentButtonStyle"] as Style
-        };
-        AcceptBtn.Click += (_, _) =>
-        {
-            Window.TelemetryWarner.Visibility = Visibility.Collapsed;
-            Window.TelemetryWarner.IsOpen = false;
-            Settings.Set(Settings.K.ShownTelemetryBanner, true);
-        };
-
-        var SettingsBtn = new Button()
-        {
-            Content = CoreTools.Translate("Settings"),
-        };
-        SettingsBtn.Click += (_, _) =>
-        {
-            Window.TelemetryWarner.Visibility = Visibility.Collapsed;
-            Window.TelemetryWarner.IsOpen = false;
-            _ = ShowTelemetryDialog();
-            Settings.Set(Settings.K.ShownTelemetryBanner, true);
-        };
-
-        StackPanel btns = new() { Margin = new Thickness(4,0,4,0), Spacing = 4, Orientation = Orientation.Horizontal };
-        btns.Children.Add(AcceptBtn);
-        btns.Children.Add(SettingsBtn);
-
-        var mainButton = Window.TelemetryWarner.ActionButton = new HyperlinkButton()
-        {
-            Padding = new Thickness(0),
-            Content = btns,
-            Background = new SolidColorBrush(Colors.Transparent),
-            BorderBrush = new SolidColorBrush(Colors.Transparent),
-        };
-        mainButton.Resources["HyperlinkButtonBackgroundPointerOver"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-
-        Window.TelemetryWarner.CloseButtonClick += (_, _) => Settings.Set(Settings.K.ShownTelemetryBanner, true);
 
     }
 

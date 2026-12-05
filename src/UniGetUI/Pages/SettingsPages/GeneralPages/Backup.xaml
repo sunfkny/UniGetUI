@@ -101,15 +101,6 @@
                         Visibility="Collapsed">
                         <widgets:TranslatedTextBlock Text="Log out from GitHub" WrappingMode="WrapWholeWords" />
                     </Button>
-                    <HyperlinkButton
-                        x:Name="MoreInfoBtn"
-                        Grid.RowSpan="2"
-                        Grid.Column="3"
-                        Padding="0"
-                        VerticalAlignment="Stretch"
-                        Click="MoreInfoBtn_OnClick">
-                        <widgets:TranslatedTextBlock Text="More details" WrappingMode="WrapWholeWords" />
-                    </HyperlinkButton>
                 </Grid>
             </Toolkit:SettingsCard>
 

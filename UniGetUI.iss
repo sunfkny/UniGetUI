@@ -4,7 +4,7 @@
 #define MyAppVersion "3.3.7"
 #define MyAppName "UniGetUI"
 #define MyAppPublisher "Martí Climent"
-#define MyAppURL "https://github.com/marticliment/UniGetUI"
+#define MyAppURL "https://github.com/sunfkny/UniGetUI"
 #define MyAppExeName "UniGetUI.exe"
 
 #define public Dependency_Path_NetCoreCheck "InstallerExtras\"
@@ -20,7 +20,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppPublisherURL="https://www.marticliment.com/unigetui/"
+AppPublisherURL="{#MyAppURL}"
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 VersionInfoVersion=3.3.7.0
@@ -179,10 +179,6 @@ begin
     if not CmdLineParamExists('/NoVCRedist') then
     begin
       Dependency_AddVC2015To2022;
-    end;
-    if not CmdLineParamExists('/NoEdgeWebView') then
-    begin
-      Dependency_AddWebView2;
     end;
     Result := True;
   except

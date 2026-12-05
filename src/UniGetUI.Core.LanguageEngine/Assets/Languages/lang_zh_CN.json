@@ -1,4 +1,7 @@
 {
+  "No screenshots available": "暂无截图",
+  "UniGetUI releases": "UniGetUI 发行版本",
+  "Project repository URL": "项目仓库地址",
   "\"{0}\" is a local package and can't be shared": "“{0}”是本地软件包，无法共享",
   "\"{0}\" is a local package and does not have available details": "“{0}”是缺乏详细信息的本地软件包",
   "\"{0}\" is a local package and is not compatible with this feature": "“{0}”是本地软件包，与此功能不兼容",

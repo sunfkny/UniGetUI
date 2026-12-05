@@ -1,5 +1,6 @@
 using Octokit;
 using UniGetUI.Core.Logging;
+using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.Tools;
 
 namespace UniGetUI.Services
@@ -10,10 +11,10 @@ namespace UniGetUI.Services
         private const string PackageBackup_StartingKey = "@[PACKAGES]";
 
         private const string GistDescription = $"UniGetUI package backups - DO NOT RENAME OR MODIFY {GistDescription_EndingKey}";
-        private const string ReadMeContents = "" +
+        private static string ReadMeContents = "" +
               "This special Gist is used by UniGetUI to store your package backups. \n" +
               "Please DO NOT EDIT the contents or the description of this gist, or unexpected behaviours may occur.\n" +
-              "Learn more about UniGetUI at https://github.com/marticliment/UniGetUI\n";
+              $"Learn more about UniGetUI at {ProjectRepository.GetUri()}\n";
 
         private readonly GitHubAuthService _authService;
 

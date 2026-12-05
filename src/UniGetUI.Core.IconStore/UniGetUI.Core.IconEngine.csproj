@@ -8,6 +8,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\WebBasedData\screenshot-database-v2.json" Link="Assets\screenshot-database-v2.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Compile Include="..\SharedAssemblyInfo.cs" Link="SharedAssemblyInfo.cs" />
   </ItemGroup>
 

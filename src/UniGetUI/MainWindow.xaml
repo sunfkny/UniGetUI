@@ -63,14 +63,6 @@
             BorderThickness="0"
             Spacing="0">
             <InfoBar
-                Name="UpdatesBanner"
-                Margin="0,0,0,4"
-                x:FieldModifier="public"
-                BorderThickness="0,1,0,1"
-                CornerRadius="0"
-                IsOpen="False"
-                Visibility="{x:Bind UpdatesBanner.IsOpen, Mode=OneWay}" />
-            <InfoBar
                 Name="ErrorBanner"
                 Margin="0,0,0,4"
                 x:FieldModifier="public"
@@ -88,15 +80,6 @@
                 IsOpen="False"
                 Severity="Warning"
                 Visibility="{x:Bind WinGetWarningBanner.IsOpen, Mode=OneWay}" />
-            <InfoBar
-                Name="TelemetryWarner"
-                Margin="0,0,0,4"
-                x:FieldModifier="public"
-                BorderThickness="0,1,0,1"
-                CornerRadius="0"
-                IsOpen="False"
-                Severity="Informational"
-                Visibility="Collapsed" />
         </StackPanel>
         <Frame Name="MainContentFrame" Grid.Row="2">
             <Grid Background="{StaticResource ProgressBarBorderThemeBrush}" Visibility="Visible">

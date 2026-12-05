@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using UniGetUI.Core.Data;
 using UniGetUI.Core.Logging;
@@ -32,80 +34,78 @@ namespace UniGetUI.Core.IconEngine
         private Dictionary<string, IconScreenshotDatabase_v2.PackageIconAndScreenshots> IconDatabaseData = [];
         private IconCount __icon_count = new();
 
-        /// <summary>
-        /// Download the icon and screenshots database to a local file, and load it into memory
-        /// </summary>
-        public async Task LoadIconAndScreenshotsDatabaseAsync()
+        private const string DatabaseFileName = "screenshot-database-v2.json";
+
+        private static Uri GetDatabaseUri() =>
+            ProjectRepository.GetUri($"raw/refs/heads/main/WebBasedData/{DatabaseFileName}");
+
+        private static string GetCachePath(Uri source)
         {
-            try
-            {
-                string IconsAndScreenshotsFile = Path.Join(CoreData.UniGetUICacheDirectory_Data, "Icon Database.json");
-                Uri DownloadUrl =
-                    new(
-                        "https://github.com/marticliment/UniGetUI/raw/refs/heads/main/WebBasedData/screenshot-database-v2.json");
-                if (Settings.Get(Settings.K.IconDataBaseURL))
-                {
-                    DownloadUrl = new Uri(Settings.GetValue(Settings.K.IconDataBaseURL));
-                }
-
-                using (HttpClient client = new(CoreTools.GenericHttpClientParameters))
-                {
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd(CoreData.UserAgentString);
-                    string fileContents = await client.GetStringAsync(DownloadUrl);
-                    await File.WriteAllTextAsync(IconsAndScreenshotsFile, fileContents);
-                }
-
-                Logger.ImportantInfo("Downloaded new icons and screenshots successfully!");
-
-
-                if (!File.Exists(IconsAndScreenshotsFile))
-                {
-                    Logger.Error("Icon Database file not found");
-                    return;
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.Warn("Failed to download icons and screenshots");
-                Logger.Warn(e);
-            }
-
-            // Update data with new cached file
-            await LoadFromCacheAsync();
+            string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.AbsoluteUri)));
+            return Path.Join(CoreData.UniGetUICacheDirectory_Data, $"Icon Database {hash}.json");
         }
 
+        public async Task LoadIconAndScreenshotsDatabaseAsync()
+        {
+            string bundledFile = Path.Join(CoreData.UniGetUIExecutableDirectory, "Assets", DatabaseFileName);
+            string cacheFile = GetCachePath(GetDatabaseUri());
+            if (File.Exists(cacheFile) && await TryLoadFileAsync(cacheFile))
+                return;
 
-        public async Task LoadFromCacheAsync()
+            await TryLoadFileAsync(bundledFile);
+        }
+
+        public async Task RefreshFromRepositoryAsync()
         {
             try
             {
-                string IconsAndScreenshotsFile = Path.Join(CoreData.UniGetUICacheDirectory_Data, "Icon Database.json");
-                IconScreenshotDatabase_v2 JsonData = JsonSerializer.Deserialize<IconScreenshotDatabase_v2>(
-                    await File.ReadAllTextAsync(IconsAndScreenshotsFile),
-                    SerializationHelpers.DefaultOptions
-                );
-                if (JsonData.icons_and_screenshots is not null)
+                Uri source = GetDatabaseUri();
+                using HttpClient client = new(CoreTools.GenericHttpClientParameters)
                 {
-                    IconDatabaseData = JsonData.icons_and_screenshots;
-                }
-
-                __icon_count = new IconCount
-                {
-                    PackagesWithIconCount = JsonData.package_count.packages_with_icon,
-                    PackagesWithScreenshotCount = JsonData.package_count.packages_with_screenshot,
-                    TotalScreenshotCount = JsonData.package_count.total_screenshots,
+                    Timeout = TimeSpan.FromSeconds(10)
                 };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(CoreData.UserAgentString);
+                string json = await client.GetStringAsync(source);
+                ApplyDatabase(json);
+                await File.WriteAllTextAsync(GetCachePath(source), json);
             }
             catch (Exception ex)
             {
-                Logger.Error("Failed to load icon and screenshot database");
-                Logger.Error(ex);
+                Logger.Warn("Failed to refresh the repository icon and screenshot database");
+                Logger.Warn(ex);
             }
+        }
+
+        private async Task<bool> TryLoadFileAsync(string path)
+        {
+            try
+            {
+                ApplyDatabase(await File.ReadAllTextAsync(path));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to read icon and screenshot database from {path}");
+                Logger.Warn(ex);
+                return false;
+            }
+        }
+
+        private void ApplyDatabase(string json)
+        {
+            var data = JsonSerializer.Deserialize<IconScreenshotDatabase_v2>(json, SerializationHelpers.DefaultOptions);
+            IconDatabaseData = data.icons_and_screenshots ?? throw new JsonException("The icon and screenshot database has no entries.");
+            __icon_count = new IconCount
+            {
+                PackagesWithIconCount = data.package_count.packages_with_icon,
+                PackagesWithScreenshotCount = data.package_count.packages_with_screenshot,
+                TotalScreenshotCount = data.package_count.total_screenshots,
+            };
         }
 
         public string? GetIconUrlForId(string id)
         {
-            if (IconDatabaseData.TryGetValue(id, out var value) && value.icon.Length != 0)
+            if (IconDatabaseData.TryGetValue(id, out var value) && !string.IsNullOrEmpty(value.icon))
             {
                 return value.icon;
             }
@@ -115,7 +115,7 @@ namespace UniGetUI.Core.IconEngine
 
         public string[] GetScreenshotsUrlForId(string id)
         {
-            return IconDatabaseData.TryGetValue(id, out var value) ? value.images.ToArray() : [];
+            return IconDatabaseData.TryGetValue(id, out var value) ? value.images?.ToArray() ?? [] : [];
         }
 
         public IconCount GetIconCount()

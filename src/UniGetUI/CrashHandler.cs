@@ -1,7 +1,5 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices.JavaScript;
 using System.Text;
-using Microsoft.UI.Xaml.Markup;
 using UniGetUI.Core.Data;
 using UniGetUI.Core.Tools;
 
@@ -65,7 +63,8 @@ public static class CrashHandler
 
     public static void ReportFatalException(Exception e)
     {
-        Debugger.Break();
+        if (Debugger.IsAttached)
+            Debugger.Break();
 
 
         if (!Environment.GetCommandLineArgs().Contains(CLIHandler.NO_CORRUPT_DIALOG))
@@ -182,18 +181,16 @@ public static class CrashHandler
 
        Console.WriteLine(Error_String);
 
-        string ErrorUrl = $"https://www.marticliment.com/error-report/" +
-              $"?appName=UniGetUI" +
-              $"&appVersion={Uri.EscapeDataString(CoreData.VersionName)}" +
-              $"&buildNumber={Uri.EscapeDataString(CoreData.BuildNumber.ToString())}" +
-              $"&errorBody={Uri.EscapeDataString(Error_String)}";
-        Console.WriteLine(ErrorUrl);
-
-        using Process p = new();
-        p.StartInfo.FileName = ErrorUrl;
-        p.StartInfo.CreateNoWindow = true;
-        p.StartInfo.UseShellExecute = true;
-        p.Start();
+        try
+        {
+            string path = Path.Join(CoreData.UniGetUIDataDirectory, "Crash Report.txt");
+            File.WriteAllText(path, Error_String);
+            Console.Error.WriteLine($"Crash report saved to {path}");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+        }
         Environment.Exit(1);
     }
 }

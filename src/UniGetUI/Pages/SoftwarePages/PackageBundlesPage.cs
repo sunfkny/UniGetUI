@@ -15,7 +15,6 @@ using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.SettingsEngine.SecureSettings;
 using UniGetUI.Core.Tools;
 using UniGetUI.Interface.Enums;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.Interface.Widgets;
 using UniGetUI.PackageEngine;
 using UniGetUI.PackageEngine.Classes.Serializable;
@@ -136,7 +135,7 @@ namespace UniGetUI.Interface.SoftwarePages
                 Text = CoreTools.AutoTranslated("Download installer"),
                 IconName = IconType.Download
             };
-            MenuDownloadInstaller.Click += (_, _) => _ = MainApp.Operations.AskLocationAndDownload(SelectedItem, TEL_InstallReferral.FROM_BUNDLE);
+            MenuDownloadInstaller.Click += (_, _) => _ = MainApp.Operations.AskLocationAndDownload(SelectedItem);
             menu.Items.Add(MenuDownloadInstaller);
 
             menu.Items.Add(new MenuFlyoutSeparator());
@@ -201,7 +200,6 @@ namespace UniGetUI.Interface.SoftwarePages
             AppBarButton AddPackagesToBundle = new();
             AppBarButton PackageDetails = new();
             AppBarButton SharePackage = new();
-            AppBarButton HelpButton = new();
 
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(NewBundle);
@@ -215,8 +213,6 @@ namespace UniGetUI.Interface.SoftwarePages
             ToolBar.PrimaryCommands.Add(new AppBarSeparator());
             ToolBar.PrimaryCommands.Add(PackageDetails);
             ToolBar.PrimaryCommands.Add(SharePackage);
-            ToolBar.PrimaryCommands.Add(new AppBarSeparator());
-            ToolBar.PrimaryCommands.Add(HelpButton);
 
             Dictionary<DependencyObject, string> Labels = new()
             { // Entries with a trailing space are collapsed
@@ -233,7 +229,6 @@ namespace UniGetUI.Interface.SoftwarePages
                 { AddPackagesToBundle, CoreTools.Translate("Add packages to bundle") },
                 { PackageDetails,      " " + CoreTools.Translate("Package details") },
                 { SharePackage,        " " + CoreTools.Translate("Share") },
-                { HelpButton,          CoreTools.Translate("Help") }
             };
 
             Dictionary<DependencyObject, IconType> Icons = new()
@@ -250,7 +245,6 @@ namespace UniGetUI.Interface.SoftwarePages
                 { AddPackagesToBundle, IconType.AddTo },
                 { PackageDetails,      IconType.Info_Round },
                 { SharePackage,        IconType.Share },
-                { HelpButton,          IconType.Help }
             };
 
             ApplyTextAndIconsToToolbar(Labels, Icons);
@@ -269,10 +263,9 @@ namespace UniGetUI.Interface.SoftwarePages
                     return;
                 }
 
-                _ = DialogHelper.ShowPackageDetails(SelectedItem, OperationType.None, TEL_InstallReferral.FROM_BUNDLE);
+                _ = DialogHelper.ShowPackageDetails(SelectedItem, OperationType.None);
             };
 
-            HelpButton.Click += (_, _) => { MainApp.Instance.MainWindow.NavigationPage.ShowHelp(); };
             NewBundle.Click += async (s, e) => await AskForNewBundle();
 
             RemoveSelected.Click += (_, _) =>
@@ -293,7 +286,7 @@ namespace UniGetUI.Interface.SoftwarePages
             InstallSkipHash.Click += async (_, _) => await ImportAndInstallPackage(GetCheckedNonInstalledPackages(), skiphash: true);
             InstallInteractive.Click += async (_, _) => await ImportAndInstallPackage(GetCheckedNonInstalledPackages(), interactive: true);
             InstallAsAdmin.Click += async (_, _) => await ImportAndInstallPackage(GetCheckedNonInstalledPackages(), elevated: true);
-            DownloadInstallers.Click += (_, _) => _ = MainApp.Operations.Download(FilteredPackages.GetCheckedPackages(), TEL_InstallReferral.FROM_BUNDLE);
+            DownloadInstallers.Click += (_, _) => _ = MainApp.Operations.Download(FilteredPackages.GetCheckedPackages());
             OpenBundle.Click += async (_, _) => await AskOpenFromFile();
             SaveBundle.Click += async (_, _) => await SaveFile();
             ToBatchScript.Click += (_, _) => _ = CreateBatchScript();
@@ -338,7 +331,7 @@ namespace UniGetUI.Interface.SoftwarePages
             }
 
             DialogHelper.HideLoadingDialog(loadingId);
-            MainApp.Operations.Install(packages_to_install, TEL_InstallReferral.FROM_BUNDLE, elevated, interactive, skiphash);
+            MainApp.Operations.Install(packages_to_install, elevated, interactive, skiphash);
         }
 
         protected override void WhenPackageCountUpdated()
@@ -406,7 +399,7 @@ namespace UniGetUI.Interface.SoftwarePages
 
         private void MenuDetails_Invoked(object sender, RoutedEventArgs args)
         {
-            ShowDetailsForPackage(SelectedItem, TEL_InstallReferral.FROM_BUNDLE);
+            ShowDetailsForPackage(SelectedItem);
         }
 
         private void MenuInstallSettings_Invoked(object sender, RoutedEventArgs e)
@@ -436,7 +429,6 @@ namespace UniGetUI.Interface.SoftwarePages
             loadingId ??= DialogHelper.ShowLoadingDialog(CoreTools.Translate("Loading packages, please wait..."));
 
             var (open_version, report) = await AddFromBundle(payload, format);
-            TelemetryHandler.ImportBundle(format);
             HasUnsavedChanges = false;
 
             if ((int)(open_version*10) != (int)(SerializableBundle.ExpectedVersion*10))
@@ -530,7 +522,6 @@ namespace UniGetUI.Interface.SoftwarePages
 
                     // Save serialized data
                     await File.WriteAllTextAsync(file, await CreateBundle(Loader.Packages));
-                    TelemetryHandler.ExportBundle(formatType);
 
                     DialogHelper.HideLoadingDialog(loadingId);
 
@@ -798,7 +789,6 @@ namespace UniGetUI.Interface.SoftwarePages
                         CoreTools.Translate("Success!"),
                         CoreTools.Translate("The installation script saved to {0}", file));
 
-                    TelemetryHandler.ExportBatch();
 
                     await CoreTools.ShowFileOnExplorer(file);
                 }

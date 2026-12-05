@@ -29,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\UniGetUI.Core.IconEngine.Tests\LoopbackHttpServer.cs" Link="LoopbackHttpServer.cs" />
     <Compile Include="..\SharedAssemblyInfo.cs" Link="SharedAssemblyInfo.cs" />
   </ItemGroup>
 </Project>

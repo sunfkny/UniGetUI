@@ -31,32 +31,16 @@
                             Padding="0"
                             ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border
-                                Grid.Column="0"
-                                Height="32"
-                                Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
-                                CornerRadius="16">
-                                <Image
-                                    Width="32"
-                                    Height="32"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center">
-                                    <Image.Source>
-                                        <BitmapImage UriSource="{x:Bind ProfilePicture}" />
-                                    </Image.Source>
-                                </Image>
-                            </Border>
                             <TextBlock
-                                Grid.Column="1"
+                                Grid.Column="0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind Name}" />
                             <HyperlinkButton
-                                Grid.Column="2"
+                                Grid.Column="1"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 NavigateUri="{x:Bind GitHubUrl}"

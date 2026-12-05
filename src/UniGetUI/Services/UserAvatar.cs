@@ -117,19 +117,6 @@ namespace UniGetUI.Services
                 Text = CoreTools.Translate("Log in with GitHub to enable cloud package backup.")
             };
 
-            var hyperlinkButton = new HyperlinkButton
-            {
-                Padding = new Thickness(0),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                Content = new TextBlock()
-                {
-                    Text = CoreTools.Translate("More details"),
-                    TextWrapping = TextWrapping.Wrap,
-                },
-                FontSize = 12
-            };
-            hyperlinkButton.Click += (_, _) => MainApp.Instance.MainWindow.NavigationPage.ShowHelp("cloud-backup-overview/");
-
             var loginButton = new PointButton
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -145,7 +132,6 @@ namespace UniGetUI.Services
                 Spacing = 8
             };
             stackPanel.Children.Add(translatedTextBlock);
-            stackPanel.Children.Add(hyperlinkButton);
             stackPanel.Children.Add(loginButton);
 
             var flyout = new BetterFlyout()
@@ -213,19 +199,6 @@ namespace UniGetUI.Services
                 Text = CoreTools.Translate("If you have cloud backup enabled, it will be saved as a GitHub Gist on this account")
             };
 
-            var hyperlinkButton = new HyperlinkButton
-            {
-                Padding = new Thickness(0),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                Content = new TextBlock()
-                {
-                    Text = CoreTools.Translate("More details"),
-                    TextWrapping = TextWrapping.Wrap,
-                },
-                FontSize = 12
-            };
-            hyperlinkButton.Click += (_, _) => MainApp.Instance.MainWindow.NavigationPage.ShowHelp("cloud-backup-overview/");
-
             var hyperlinkButton2 = new HyperlinkButton
             {
                 Padding = new Thickness(0),
@@ -257,7 +230,6 @@ namespace UniGetUI.Services
             };
             stackPanel.Children.Add(text1);
             stackPanel.Children.Add(text2);
-            stackPanel.Children.Add(hyperlinkButton);
             stackPanel.Children.Add(hyperlinkButton2);
             stackPanel.Children.Add(loginButton);
 

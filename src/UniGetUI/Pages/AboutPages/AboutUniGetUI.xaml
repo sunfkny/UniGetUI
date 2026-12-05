@@ -45,13 +45,10 @@
                 FontSize="24"
                 FontWeight="Bold"
                 Text="Useful links" />
-            <HyperlinkButton HorizontalAlignment="Stretch" NavigateUri="https://www.marticliment.com/unigetui">
-                <widgets:TranslatedTextBlock Text="WingetUI Homepage" />
-            </HyperlinkButton>
-            <HyperlinkButton HorizontalAlignment="Stretch" NavigateUri="https://github.com/marticliment/wingetui/issues/new/choose">
+            <HyperlinkButton HorizontalAlignment="Stretch" Click="OpenIssues_Click">
                 <widgets:TranslatedTextBlock Text="Report an issue or submit a feature request" />
             </HyperlinkButton>
-            <HyperlinkButton HorizontalAlignment="Stretch" NavigateUri="https://github.com/marticliment/wingetui/">
+            <HyperlinkButton HorizontalAlignment="Stretch" Click="OpenRepository_Click">
                 <widgets:TranslatedTextBlock Text="WingetUI Repository" />
             </HyperlinkButton>
 

@@ -128,7 +128,6 @@ namespace UniGetUI.Core.Language
 
                         Person person = new(
                             Name: (url is not null ? "@" : "") + (translator["name"] ?? "").ToString(),
-                            ProfilePicture: url is not null ? new Uri(url.ToString() + ".png") : null,
                             GitHubUrl: url,
                             Language: !LangShown ? LanguageReference[langKey.Key] : ""
                         );

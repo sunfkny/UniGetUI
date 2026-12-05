@@ -50,14 +50,8 @@ namespace UniGetUI.Pages.SettingsPages.GeneralPages
         public void ShowRestartBanner(object sender, EventArgs e)
             => RestartRequired?.Invoke(this, e);
 
-        private void ForceUpdateUniGetUI_OnClick(object sender, RoutedEventArgs e)
-        {
-            var mainWindow = MainApp.Instance.MainWindow;
-            _ = AutoUpdater.CheckAndInstallUpdates(mainWindow, mainWindow.UpdatesBanner, true, false, true);
-        }
-
-        private void ManageTelemetrySettings_Click(object sender, EventArgs e)
-            => _ = DialogHelper.ShowTelemetryDialog();
+        private void OpenReleases_Click(object sender, EventArgs e)
+            => CoreTools.Launch(ProjectRepository.GetUri("releases").AbsoluteUri);
 
         private void ImportSettings_Click(object sender, EventArgs e) => _ = _importSettings();
         private async Task _importSettings()

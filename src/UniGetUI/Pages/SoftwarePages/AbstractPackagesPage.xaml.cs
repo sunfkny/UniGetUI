@@ -17,7 +17,6 @@ using Windows.System;
 using Windows.UI.Core;
 using CommunityToolkit.WinUI;
 using UniGetUI.Interface.Pages;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.Pages.DialogPages;
 using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
 using Microsoft.UI;
@@ -1008,7 +1007,7 @@ namespace UniGetUI.Interface
             FilterPackages();
         }
 
-        protected void ShowDetailsForPackage(IPackage? package, TEL_InstallReferral referral)
+        protected void ShowDetailsForPackage(IPackage? package)
         {
             if (package is null)
                 return;
@@ -1022,7 +1021,7 @@ namespace UniGetUI.Interface
                 return;
             }
 
-            _ = DialogHelper.ShowPackageDetails(package, PAGE_ROLE, referral);
+            _ = DialogHelper.ShowPackageDetails(package, PAGE_ROLE);
         }
 
         protected void OpenPackageInstallLocation(IPackage? package)
@@ -1090,7 +1089,7 @@ namespace UniGetUI.Interface
 
             if (PAGE_ROLE == OperationType.Install)
             {
-                _ = MainApp.Operations.Install(package, TEL_InstallReferral.DIRECT_SEARCH);
+                _ = MainApp.Operations.Install(package);
             }
             else if (PAGE_ROLE == OperationType.Update)
             {
@@ -1132,10 +1131,7 @@ namespace UniGetUI.Interface
                 CurrentPackageList.Select(container.Wrapper.Index);
                 container.Focus(FocusState.Keyboard);
 
-                TEL_InstallReferral referral = TEL_InstallReferral.ALREADY_INSTALLED;
-                if (PAGE_NAME == "Bundles") referral = TEL_InstallReferral.FROM_BUNDLE;
-                if (PAGE_NAME == "Discover") referral = TEL_InstallReferral.DIRECT_SEARCH;
-                ShowDetailsForPackage(container.Package, referral);
+                ShowDetailsForPackage(container.Package);
             }
         }
 
@@ -1316,10 +1312,7 @@ namespace UniGetUI.Interface
                 }
                 else
                 {
-                    TEL_InstallReferral referral = TEL_InstallReferral.ALREADY_INSTALLED;
-                    if (PAGE_NAME == "Bundles") referral = TEL_InstallReferral.FROM_BUNDLE;
-                    if (PAGE_NAME == "Discover") referral = TEL_InstallReferral.DIRECT_SEARCH;
-                    ShowDetailsForPackage(package, referral);
+                    ShowDetailsForPackage(package);
                     e.Handled = true;
                 }
             }

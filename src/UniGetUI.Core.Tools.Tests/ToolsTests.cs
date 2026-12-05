@@ -103,14 +103,18 @@ namespace UniGetUI.Core.Tools.Tests
             }
         }
 
-        [Theory]
-        [InlineData("", 0)]
-        [InlineData("https://invalid.url.com/this/is/an/invalid.php?file=to_test&if=the&code_returns=zero", 0)]
-        [InlineData("https://marticliment.com/resources/unigetui.png", 19788)]
-        public async Task TestFileSizeLoader(string uri, long expectedSize)
+        [Fact]
+        public async Task TestFileSizeLoader()
         {
-            long size = await CoreTools.GetFileSizeAsLongAsync(uri != "" ? new Uri(uri) : null);
-            Assert.Equal(expectedSize, size);
+            byte[] content = [1, 2, 3];
+            using var server = new global::UniGetUI.Tests.LoopbackHttpServer(new Dictionary<string, byte[]>
+            {
+                ["file.png"] = content
+            });
+
+            Assert.Equal(0, await CoreTools.GetFileSizeAsLongAsync(null));
+            Assert.Equal(0, await CoreTools.GetFileSizeAsLongAsync(server.GetUri("missing.png")));
+            Assert.Equal(content.Length, await CoreTools.GetFileSizeAsLongAsync(server.GetUri("file.png")));
         }
 
         [Theory]

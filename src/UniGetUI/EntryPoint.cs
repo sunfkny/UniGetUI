@@ -11,7 +11,6 @@ namespace UniGetUI
         [STAThread]
         private static void Main(string[] args)
         {
-            // Having an async main method breaks WebView2
             try
             {
                 if (args.Contains(CLIHandler.HELP))

@@ -34,6 +34,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\media\icon.png" Link="icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\media\icon_old.png" Link="icon_old.png" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\SharedAssemblyInfo.cs" Link="SharedAssemblyInfo.cs" />
   </ItemGroup>
 </Project>

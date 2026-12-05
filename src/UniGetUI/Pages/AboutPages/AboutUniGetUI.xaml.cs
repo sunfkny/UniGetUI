@@ -1,4 +1,6 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.Data;
 using UniGetUI.Core.Tools;
 
@@ -20,5 +22,11 @@ namespace UniGetUI.Interface.Pages.AboutPages
             DisclaimerBanner.Title = CoreTools.Translate("Disclaimer");
             DisclaimerBanner.Message = CoreTools.Translate("UniGetUI is not related to any of the compatible package managers. UniGetUI is an independent project.");
         }
+
+        private void OpenIssues_Click(object sender, RoutedEventArgs e)
+            => CoreTools.Launch(ProjectRepository.GetUri("issues/new/choose").AbsoluteUri);
+
+        private void OpenRepository_Click(object sender, RoutedEventArgs e)
+            => CoreTools.Launch(ProjectRepository.GetUri().AbsoluteUri);
     }
 }

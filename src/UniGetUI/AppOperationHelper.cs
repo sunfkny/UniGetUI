@@ -7,7 +7,6 @@ using UniGetUI.Controls.OperationWidgets;
 using UniGetUI.Core.Logging;
 using UniGetUI.Core.Tools;
 using UniGetUI.Interface;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.PackageEngine.Enums;
 using UniGetUI.PackageEngine.Interfaces;
 using UniGetUI.PackageEngine.Managers.PowerShellManager;
@@ -52,7 +51,7 @@ public partial class MainApp
          * OPERATION CREATION HELPERS
          *
          */
-        public static async Task<AbstractOperation?> AskLocationAndDownload(IPackage? package, TEL_InstallReferral referral)
+        public static async Task<AbstractOperation?> AskLocationAndDownload(IPackage? package)
         {
             if (package is null) return null;
             int loadingId = DialogHelper.ShowLoadingDialog(CoreTools.Translate("Please wait..."));
@@ -117,8 +116,6 @@ public partial class MainApp
                 if (file is not null)
                 {
                     var op = new DownloadOperation(package, file.Path);
-                    op.OperationSucceeded += (_, _) => TelemetryHandler.DownloadPackage(package, TEL_OP_RESULT.SUCCESS, referral);
-                    op.OperationFailed += (_, _) => TelemetryHandler.DownloadPackage(package, TEL_OP_RESULT.FAILED, referral);
                     Add(op);
                     Instance.MainWindow.UpdateSystemTrayStatus();
                     return op;
@@ -135,7 +132,7 @@ public partial class MainApp
             }
         }
 
-        public static async Task Download(IEnumerable<IPackage> packages, TEL_InstallReferral referral)
+        public static async Task Download(IEnumerable<IPackage> packages)
         {
             try
             {
@@ -156,8 +153,6 @@ public partial class MainApp
                     }
 
                     var op = new DownloadOperation(package, outputPath);
-                    op.OperationSucceeded += (_, _) => TelemetryHandler.DownloadPackage(package, TEL_OP_RESULT.SUCCESS, referral);
-                    op.OperationFailed += (_, _) => TelemetryHandler.DownloadPackage(package, TEL_OP_RESULT.FAILED, referral);
                     Add(op);
                 }
             }
@@ -175,7 +170,7 @@ public partial class MainApp
          *
          *
          */
-        public static async Task<AbstractOperation?> Install(IPackage? package, TEL_InstallReferral referral,
+        public static async Task<AbstractOperation?> Install(IPackage? package,
             bool? elevated = null, bool? interactive = null, bool? no_integrity = null, bool ignoreParallel = false,
             AbstractOperation? req = null)
         {
@@ -183,34 +178,28 @@ public partial class MainApp
 
             var options = await InstallOptionsFactory.LoadApplicableAsync(package, elevated, interactive, no_integrity);
             var operation = new InstallPackageOperation(package, options, ignoreParallel, req);
-            operation.OperationSucceeded += (_, _) => TelemetryHandler.InstallPackage(package, TEL_OP_RESULT.SUCCESS, referral);
-            operation.OperationFailed += (_, _) => TelemetryHandler.InstallPackage(package, TEL_OP_RESULT.FAILED, referral);
             Add(operation);
             Instance.MainWindow.UpdateSystemTrayStatus();
             return operation;
         }
 
-        public static void Install(IReadOnlyList<IPackage> packages, TEL_InstallReferral referral, bool? elevated = null, bool? interactive = null, bool? no_integrity = null)
+        public static void Install(IReadOnlyList<IPackage> packages, bool? elevated = null, bool? interactive = null, bool? no_integrity = null)
         {
             foreach (var package in packages)
             {
-                _ = Install(package, referral, elevated, interactive, no_integrity);
+                _ = Install(package, elevated, interactive, no_integrity);
             }
         }
 
-        public static async Task<AbstractOperation?> UninstallThenReinstall(IPackage? package, TEL_InstallReferral referral)
+        public static async Task<AbstractOperation?> UninstallThenReinstall(IPackage? package)
         {
             if (package is null) return null;
 
             var options = await InstallOptionsFactory.LoadApplicableAsync(package);
 
             var uninstallOp = new UninstallPackageOperation(package, options);
-            uninstallOp.OperationSucceeded += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.SUCCESS);
-            uninstallOp.OperationFailed += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.FAILED);
 
             var installOp = new InstallPackageOperation(package, options, req: uninstallOp);
-            installOp.OperationSucceeded += (_, _) => TelemetryHandler.InstallPackage(package, TEL_OP_RESULT.SUCCESS, referral);
-            installOp.OperationFailed += (_, _) => TelemetryHandler.InstallPackage(package, TEL_OP_RESULT.FAILED, referral);
 
             Add(installOp);
             Instance.MainWindow.UpdateSystemTrayStatus();
@@ -241,8 +230,6 @@ public partial class MainApp
 
             var options = await InstallOptionsFactory.LoadApplicableAsync(package, elevated, interactive, no_integrity);
             var operation = new UpdatePackageOperation(package, options, ignoreParallel, req);
-            operation.OperationSucceeded += (_, _) => TelemetryHandler.UpdatePackage(package, TEL_OP_RESULT.SUCCESS);
-            operation.OperationFailed += (_, _) => TelemetryHandler.UpdatePackage(package, TEL_OP_RESULT.FAILED);
             Add(operation);
             Instance.MainWindow.UpdateSystemTrayStatus();
             return operation;
@@ -318,14 +305,10 @@ public partial class MainApp
             var options = await InstallOptionsFactory.LoadApplicableAsync(package);
 
             var uninstallOp = new UninstallPackageOperation(package, options);
-            uninstallOp.OperationSucceeded += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.SUCCESS);
-            uninstallOp.OperationFailed += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.FAILED);
 
             options.Version = package.NewVersionString;
             options.OverridesNextLevelOpts = true;
             var installOp = new InstallPackageOperation(package, options, req: uninstallOp);
-            installOp.OperationSucceeded += (_, _) => TelemetryHandler.UpdatePackage(package, TEL_OP_RESULT.SUCCESS);
-            installOp.OperationFailed += (_, _) => TelemetryHandler.UpdatePackage(package, TEL_OP_RESULT.FAILED);
 
             Add(installOp);
             Instance.MainWindow.UpdateSystemTrayStatus();
@@ -362,8 +345,6 @@ public partial class MainApp
 
             var options = await InstallOptionsFactory.LoadApplicableAsync(package, elevated, interactive, remove_data: remove_data);
             var operation = new UninstallPackageOperation(package, options, ignoreParallel, req);
-            operation.OperationSucceeded += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.SUCCESS);
-            operation.OperationFailed += (_, _) => TelemetryHandler.UninstallPackage(package, TEL_OP_RESULT.FAILED);
             Add(operation);
             Instance.MainWindow.UpdateSystemTrayStatus();
             return operation;

@@ -16,7 +16,6 @@ using UniGetUI.PackageEngine.Classes.Manager.Classes;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.AppNotifications;
 using UniGetUI.Core.SettingsEngine.SecureSettings;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.PackageEngine.Interfaces;
 using LaunchActivatedEventArgs = Microsoft.UI.Xaml.LaunchActivatedEventArgs;
 using UniGetUI.Pages.DialogPages;
@@ -222,25 +221,6 @@ namespace UniGetUI
             }
         }
 
-        private static void SetUpWebViewUserDataFolder()
-        {
-            try
-            {
-                string WebViewPath = Path.Join(Path.GetTempPath(), "UniGetUI", "WebView");
-                if (!Directory.Exists(WebViewPath))
-                {
-                    Directory.CreateDirectory(WebViewPath);
-                }
-
-                Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", WebViewPath);
-            }
-            catch (Exception e)
-            {
-                Logger.Warn("Could not set up data folder for WebView2");
-                Logger.Warn(e);
-            }
-        }
-
         /// <summary>
         /// Initialize the main window
         /// </summary>
@@ -305,8 +285,6 @@ namespace UniGetUI
                 IEnumerable<Task> iniTasks =
                 [
                     Task.Run(PEInterface.LoadManagers), // Takes most of the time
-                    Task.Run(SetUpWebViewUserDataFolder),
-                    Task.Run(IconDatabase.Instance.LoadFromCacheAsync),
                     Task.Run(RegisterNotificationService),
                     Task.Run(LoadGSudo),
                     Task.Run(InitializeBackgroundAPI),
@@ -314,10 +292,8 @@ namespace UniGetUI
 
                 // Load essential components
                 await Task.WhenAll(iniTasks);
-
-                // Load non-essential components
-                _ = TelemetryHandler.InitializeAsync();
-                _ = IconDatabase.Instance.LoadIconAndScreenshotsDatabaseAsync();
+                await IconDatabase.Instance.LoadIconAndScreenshotsDatabaseAsync();
+                _ = IconDatabase.Instance.RefreshFromRepositoryAsync();
 
                 // Load interface
                 Logger.Info("LoadComponentsAsync finished executing. All managers loaded. Proceeding to interface.");

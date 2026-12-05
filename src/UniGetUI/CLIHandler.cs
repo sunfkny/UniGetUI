@@ -1,3 +1,4 @@
+using UniGetUI.Core.Data;
 using UniGetUI.Core.Logging;
 using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.SettingsEngine.SecureSettings;
@@ -38,8 +39,8 @@ public static class CLIHandler
 
     public static int Help()
     {
-        var url = "https://github.com/marticliment/UniGetUI/blob/main/cli-arguments.md#unigetui-command-line-parameters";
-        CoreTools.Launch(url);
+        string helpFile = Path.Join(CoreData.UniGetUIExecutableDirectory, "Assets", "cli-arguments.md");
+        using var process = System.Diagnostics.Process.Start("notepad.exe", $"\"{helpFile}\"");
         return 0;
     }
 

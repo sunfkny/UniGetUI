@@ -1,4 +1,3 @@
-using System.Web;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.UI.Text;
 using ABI.Microsoft.UI.Text;
@@ -11,7 +10,6 @@ using UniGetUI.Core.Logging;
 using UniGetUI.Core.Tools;
 using UniGetUI.Interface.Dialogs;
 using UniGetUI.Interface.Enums;
-using UniGetUI.Interface.Telemetry;
 using UniGetUI.PackageEngine;
 using UniGetUI.PackageEngine.Enums;
 using UniGetUI.PackageEngine.Interfaces;
@@ -89,9 +87,9 @@ public static partial class DialogHelper
         return (await OptionsPage.GetUpdatedOptions(), result);
     }
 
-    public static async Task ShowPackageDetails(IPackage package, OperationType operation, TEL_InstallReferral referral)
+    public static async Task ShowPackageDetails(IPackage package, OperationType operation)
     {
-        PackageDetailsPage DetailsPage = new(package, operation, referral);
+        PackageDetailsPage DetailsPage = new(package, operation);
 
         ContentDialog DetailsDialog = DialogFactory.Create_AsWindow(false);
         DetailsDialog.Content = DetailsPage;
@@ -160,18 +158,18 @@ public static partial class DialogHelper
         string managerName = contents[0];
         string sourceName = "";
         if (contents.Length > 1) sourceName = contents[1];
-        _ = GetPackageFromIdAndManager(id, managerName, sourceName, "LEGACY_COMBINEDSOURCE");
+        _ = GetPackageFromIdAndManager(id, managerName, sourceName);
     }
 
     public static void ShowSharedPackage_ThreadSafe(string id, string managerName, string sourceName)
     {
         MainApp.Instance.MainWindow.DispatcherQueue.TryEnqueue(() =>
         {
-            _ = GetPackageFromIdAndManager(id, managerName, sourceName, "DEFAULT");
+            _ = GetPackageFromIdAndManager(id, managerName, sourceName);
         });
     }
 
-    private static async Task GetPackageFromIdAndManager(string id, string managerName, string sourceName, string eventSource)
+    private static async Task GetPackageFromIdAndManager(string id, string managerName, string sourceName)
     {
         int loadingId = ShowLoadingDialog(CoreTools.Translate("Please wait..."));
         try
@@ -184,8 +182,7 @@ public static partial class DialogHelper
 
             if (findResult.Item1 is null) throw new KeyNotFoundException(findResult.Item2 ?? "Unknown error");
 
-            TelemetryHandler.SharedPackage(findResult.Item1, eventSource);
-            _ = ShowPackageDetails(findResult.Item1, OperationType.Install, TEL_InstallReferral.FROM_WEB_SHARE);
+            _ = ShowPackageDetails(findResult.Item1, OperationType.Install);
 
         }
         catch (Exception ex)
@@ -327,16 +324,13 @@ public static partial class DialogHelper
         dataTransferManager.DataRequested += (_, args) =>
         {
             DataRequest dataPackage = args.Request;
-            Uri ShareUrl = new("https://marticliment.com/unigetui/share?"
-                               + "name=" + HttpUtility.UrlEncode(package.Name)
-                               + "&id=" + HttpUtility.UrlEncode(package.Id)
-                               + "&sourceName=" + HttpUtility.UrlEncode(package.Source.Name)
-                               + "&managerName=" + HttpUtility.UrlEncode(package.Manager.DisplayName));
+            string shareUrl = "unigetui://showPackage?id=" + Uri.EscapeDataString(package.Id)
+                + "&managerName=" + Uri.EscapeDataString(package.Manager.DisplayName)
+                + "&sourceName=" + Uri.EscapeDataString(package.Source.Name);
 
-            dataPackage.Data.SetWebLink(ShareUrl);
+            dataPackage.Data.SetText(shareUrl);
             dataPackage.Data.Properties.Title = "Sharing " + package.Name;
             dataPackage.Data.Properties.ApplicationName = "WingetUI";
-            dataPackage.Data.Properties.ContentSourceWebLink = ShareUrl;
             dataPackage.Data.Properties.Description = "Share " + package.Name + " with your friends";
             dataPackage.Data.Properties.PackageFamilyName = "WingetUI";
         };
