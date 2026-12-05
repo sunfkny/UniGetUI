@@ -274,34 +274,29 @@ namespace UniGetUI
             try
             {
                 var startup = Stopwatch.StartNew();
-                RegisterErrorHandling();
+                MeasureStartupStep("Error handling", RegisterErrorHandling);
 
                 // MainWindow depends on this
-                await Task.Run(PEInterface.LoadLoaders);
+                await MeasureStartupStepAsync("Package loaders", () => Task.Run(PEInterface.LoadLoaders));
 
                 // Create MainWindow
-                InitializeMainWindow();
+                MeasureStartupStep("Loading window", InitializeMainWindow);
 
-                Task managers = PEInterface.LoadManagersAsync();
-                Task elevator = Task.Run(LoadGSudo);
-                MainWindow.SwitchToInterface();
-                bool searchEnabled = MainWindow.GlobalSearchBox.IsEnabled;
-                MainWindow.NavigationPage.IsEnabled = false;
-                MainWindow.GlobalSearchBox.IsEnabled = false;
-                Logger.Info($"Main interface initialized after {startup.ElapsedMilliseconds} ms");
+                Task managers = MeasureStartupStepAsync("Package managers", PEInterface.LoadManagersAsync);
+                Task elevator = MeasureStartupStepAsync("Elevator", () => Task.Run(LoadGSudo));
+                Task notifications = MeasureStartupStepAsync("Notifications", () => Task.Run(RegisterNotificationService));
 
-                Task notifications = Task.Run(RegisterNotificationService);
                 await Task.WhenAll(managers, elevator, notifications);
-                MainWindow.NavigationPage.IsEnabled = true;
-                MainWindow.GlobalSearchBox.IsEnabled = searchEnabled;
-                Logger.Info($"Package managers ready after {startup.ElapsedMilliseconds} ms");
+                MeasureStartupStep("Main interface", MainWindow.SwitchToInterface);
+                Logger.Info($"Startup: main interface ready after {startup.ElapsedMilliseconds} ms");
 
                 RaiseExceptionAsFatal = false;
 
-                _ = Task.Run(InitializeBackgroundAPI);
+                if (!Settings.Get(Settings.K.DisableApi))
+                    _ = MeasureStartupStepAsync("Background API", () => Task.Run(InitializeBackgroundAPI));
 
                 // Process any remaining command-line arguments
-                MainWindow.ProcessCommandLineParameters();
+                MeasureStartupStep("Command-line parameters", MainWindow.ProcessCommandLineParameters);
                 MainWindow.ParametersToProcess.ItemEnqueued += (_, _) =>
                 {
                     MainWindow.DispatcherQueue.TryEnqueue(MainWindow.ProcessCommandLineParameters);
@@ -311,9 +306,12 @@ namespace UniGetUI
 
                 if (!Settings.Get(Settings.K.DisableIntegrityChecks))
                 {
-                    var result = await Task.Run(() => IntegrityTester.CheckIntegrity(allowRetry: true));
-                    if (!result.Passed)
-                        _ = DialogHelper.ShowIntegrityResult();
+                    await MeasureStartupStepAsync("Integrity check", async () =>
+                    {
+                        var result = await Task.Run(() => IntegrityTester.CheckIntegrity(allowRetry: true));
+                        if (!result.Passed)
+                            _ = DialogHelper.ShowIntegrityResult();
+                    });
                 }
             }
             catch (Exception e)
@@ -322,14 +320,37 @@ namespace UniGetUI
             }
         }
 
+        private static void MeasureStartupStep(string name, Action action)
+        {
+            var elapsed = Stopwatch.StartNew();
+            try
+            {
+                action();
+            }
+            finally
+            {
+                Logger.Info($"Startup: {name} took {elapsed.ElapsedMilliseconds} ms");
+            }
+        }
+
+        private static async Task MeasureStartupStepAsync(string name, Func<Task> action)
+        {
+            var elapsed = Stopwatch.StartNew();
+            try
+            {
+                await action();
+            }
+            finally
+            {
+                Logger.Info($"Startup: {name} took {elapsed.ElapsedMilliseconds} ms");
+            }
+        }
+
         private async Task InitializeBackgroundAPI()
         {
             // Bind the background api to the main interface
             try
             {
-                if (Settings.Get(Settings.K.DisableApi))
-                    return;
-
                 BackgroundApi.OnOpenWindow += (_, _) =>
                     MainWindow.DispatcherQueue.TryEnqueue(() => MainWindow.Activate());
 
@@ -383,6 +404,7 @@ namespace UniGetUI
 
                 foreach (ManagerDependency dependency in manager.Dependencies)
                 {
+                    var elapsed = Stopwatch.StartNew();
                     bool isInstalled = true;
                     try
                     {
@@ -393,6 +415,10 @@ namespace UniGetUI
                         Logger.Error(
                             $"An error occurred while checking if dependency {dependency.Name} was installed:");
                         Logger.Error(ex);
+                    }
+                    finally
+                    {
+                        Logger.Info($"Startup: {manager.Name} dependency {dependency.Name} took {elapsed.ElapsedMilliseconds} ms");
                     }
 
                     if (!isInstalled)

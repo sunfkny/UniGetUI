@@ -17,6 +17,8 @@ namespace UniGetUI.PackageEngine.Managers.PowerShell7Manager
 {
     public class PowerShell7 : BaseNuGet
     {
+        protected override bool LoadSourcesAlongsideVersion => true;
+
         public PowerShell7()
         {
             Capabilities = new ManagerCapabilities

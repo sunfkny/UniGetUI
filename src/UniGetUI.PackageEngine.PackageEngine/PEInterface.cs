@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using UniGetUI.Core.Logging;
 using UniGetUI.PackageEngine.Interfaces;
@@ -46,14 +47,18 @@ namespace UniGetUI.PackageEngine
 
         public static async Task LoadManagersAsync()
         {
+            var initializations = Managers.Select(manager =>
+                (manager.Name, Task: Task.Run(() => InitializeManager(manager)))).ToArray();
             try
             {
-                await Task.WhenAll(Managers.Select(manager => Task.Run(manager.Initialize)))
+                await Task.WhenAll(initializations.Select(initialization => initialization.Task))
                     .WaitAsync(TimeSpan.FromSeconds(ManagerLoadTimeout)).ConfigureAwait(false);
             }
             catch (TimeoutException)
             {
-                Logger.Warn("Timeout: Not all package managers have finished initializing.");
+                var pending = initializations.Where(initialization => !initialization.Task.IsCompleted)
+                    .Select(initialization => initialization.Name);
+                Logger.Warn($"Startup: package manager initialization timed out after {ManagerLoadTimeout} s. Pending: {string.Join(", ", pending)}");
             }
             catch (Exception ex)
             {
@@ -63,6 +68,19 @@ namespace UniGetUI.PackageEngine
 
             _ = InstalledPackagesLoader.Instance.ReloadPackages();
             _ = UpgradablePackagesLoader.Instance.ReloadPackages();
+        }
+
+        private static void InitializeManager(IPackageManager manager)
+        {
+            var elapsed = Stopwatch.StartNew();
+            try
+            {
+                manager.Initialize();
+            }
+            finally
+            {
+                Logger.Info($"Startup: {manager.Name} initialization took {elapsed.ElapsedMilliseconds} ms");
+            }
         }
     }
 

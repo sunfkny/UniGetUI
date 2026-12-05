@@ -1,4 +1,5 @@
 using ABI.Windows.UI.Text.Core;
+using System.Diagnostics;
 using UniGetUI.Core.Logging;
 using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.SettingsEngine.SecureSettings;
@@ -47,6 +48,7 @@ namespace UniGetUI.PackageEngine.ManagerClasses.Manager
         protected abstract void _loadManagerExecutableFile(out bool found, out string path, out string callArguments);
         protected abstract void _loadManagerVersion(out string version);
         protected virtual void _performExtraLoadingSteps() { }
+        protected virtual bool LoadSourcesAlongsideVersion => false;
 
         public virtual void Initialize()
         {
@@ -63,7 +65,9 @@ namespace UniGetUI.PackageEngine.ManagerClasses.Manager
                 }
 
                 // Find package manager executable
+                var elapsed = Stopwatch.StartNew();
                 _loadManagerExecutableFile(out bool found, out string path, out string callArguments);
+                Logger.Info($"Startup: {Name} executable lookup took {elapsed.ElapsedMilliseconds} ms");
                 Status = new ManagerStatus();
                 Status.Found = found;
                 Status.ExecutablePath = path;
@@ -78,20 +82,44 @@ namespace UniGetUI.PackageEngine.ManagerClasses.Manager
 
                 Logger.ImportantInfo($"{Name} is enabled and was found on {path}");
 
-                // Load manager version
-                _loadManagerVersion(out string version);
-                Status.Version = version;
-                _logManagerInfo();
+                Task? sources = LoadSourcesAlongsideVersion ? Task.Run(InitializeSourcesWithTiming) : null;
+                try
+                {
+                    elapsed.Restart();
+                    _loadManagerVersion(out string version);
+                    Logger.Info($"Startup: {Name} version detection took {elapsed.ElapsedMilliseconds} ms");
+                    Status.Version = version;
+                }
+                finally
+                {
+                    sources?.GetAwaiter().GetResult();
+                }
 
-                // Finish initialization
+                elapsed.Restart();
                 _performExtraLoadingSteps();
+                Logger.Info($"Startup: {Name} additional initialization took {elapsed.ElapsedMilliseconds} ms");
                 _ready = true;
-                _initializeSources();
+                if (sources is null)
+                    InitializeSourcesWithTiming();
+                _logManagerInfo();
             }
             catch (Exception ex)
             {
                 Logger.Error($"An error occurred while initialising package manager {Name}");
                 Logger.Error(ex);
+            }
+        }
+
+        private void InitializeSourcesWithTiming()
+        {
+            var elapsed = Stopwatch.StartNew();
+            try
+            {
+                _initializeSources();
+            }
+            finally
+            {
+                Logger.Info($"Startup: {Name} source initialization took {elapsed.ElapsedMilliseconds} ms");
             }
         }
 
