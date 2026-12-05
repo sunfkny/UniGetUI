@@ -6,7 +6,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using UniGetUI.Core.Data;
-using UniGetUI.Core.IconEngine;
 using UniGetUI.Core.Logging;
 using UniGetUI.Core.SettingsEngine;
 using UniGetUI.Core.Tools;
@@ -292,8 +291,6 @@ namespace UniGetUI
 
                 // Load essential components
                 await Task.WhenAll(iniTasks);
-                await IconDatabase.Instance.LoadIconAndScreenshotsDatabaseAsync();
-                _ = IconDatabase.Instance.RefreshFromRepositoryAsync();
 
                 // Load interface
                 Logger.Info("LoadComponentsAsync finished executing. All managers loaded. Proceeding to interface.");

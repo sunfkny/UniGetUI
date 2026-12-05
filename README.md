@@ -58,7 +58,7 @@ Download and run an installer from [Releases](https://github.com/sunfkny/UniGetU
  - Export custom lists of packages to then import them to another machine and install those packages with previously specified, custom installation parameters. Setting up machines or configuring a specific software setup has never been easier.
  - Backup your packages to a local file to easily recover your setup in a matter of seconds when migrating to a new machine*
 
-Package icons and screenshots refresh from [the JSON database](WebBasedData/screenshot-database-v2.json) on the configured repository’s main branch when UniGetUI starts. The app loads a cached or bundled copy for offline use.
+Package icons and screenshots are shown when the package manager provides them.
 
 ## Supported Package Managers
 

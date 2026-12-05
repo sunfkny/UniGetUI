@@ -70,14 +70,6 @@ namespace UniGetUI.PackageEngine.Classes.Manager.BaseProviders
                     }
                 }
 
-                // Try to get the icon especially for this package
-                string? iconUrl = IconDatabase.Instance.GetIconUrlForId(Manager.Name + "." + package.Id);
-                if (iconUrl is not null) return new CacheableIcon(new Uri(iconUrl));
-
-                // Try to get other corresponding icons for the package
-                iconUrl = IconDatabase.Instance.GetIconUrlForId(package.GetIconId());
-                if (iconUrl is not null) return new CacheableIcon(new Uri(iconUrl));
-
                 return null;
             } catch (Exception e)
             {
@@ -101,30 +93,6 @@ namespace UniGetUI.PackageEngine.Classes.Manager.BaseProviders
                 else
                 {
                     Logger.Debug($"Manager {Manager.Name} does not support native screenshots");
-                }
-
-                // Try to get exact screenshots for this package
-                if (!URIs.Any())
-                {
-                    string[] UrlArray = IconDatabase.Instance.GetScreenshotsUrlForId(Manager.Name + "." + package.Id);
-                    List<Uri> UriList = [];
-                    foreach (string url in UrlArray)
-                    {
-                        if (url != "") UriList.Add(new Uri(url));
-                    }
-                    URIs = UriList;
-                }
-
-                // Try to get matching screenshots for this package
-                if (!URIs.Any())
-                {
-                    string[] UrlArray = IconDatabase.Instance.GetScreenshotsUrlForId(package.GetIconId());
-                    List<Uri> UriList = [];
-                    foreach (string url in UrlArray)
-                    {
-                        if (url != "") UriList.Add(new Uri(url));
-                    }
-                    URIs = UriList;
                 }
 
                 Logger.Info($"Found {URIs.Count} screenshots for package Id={package.Id}");
