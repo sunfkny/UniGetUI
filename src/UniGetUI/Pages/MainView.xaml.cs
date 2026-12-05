@@ -323,7 +323,7 @@ namespace UniGetUI.Interface
         }
 
         private void ReleaseNotesMenu_Click(object sender, RoutedEventArgs e)
-            => CoreTools.Launch(ProjectRepository.GetUri("releases/tag/" + Uri.EscapeDataString(CoreData.VersionName)).AbsoluteUri);
+            => CoreTools.Launch(ProjectRepository.GetUri("releases").AbsoluteUri);
 
         private void OperationHistoryMenu_Click(object sender, RoutedEventArgs e)
             => NavigateTo(PageType.OperationHistory);

@@ -62,3 +62,27 @@ jobs:
             output/UniGetUI.Installer.exe
           if-no-files-found: error
           compression-level: 0
+
+  publish:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Create the GitHub Release and upload its assets.
+
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: UniGetUI-x64
+          path: release-assets
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes -- \
+            "$GITHUB_REF_NAME" release-assets/UniGetUI.x64.zip release-assets/UniGetUI.Installer.exe
