@@ -7,7 +7,7 @@ namespace UniGetUI.Core.Data
     {
         private static int? __code_page;
         public static int CODE_PAGE { get => __code_page ??= GetCodePage(); }
-        public const string VersionName = "3.3.7";
+        public const string VersionName = "3.3.8";
 
         public const string UserAgentString = $"UniGetUI/{VersionName}";
 
