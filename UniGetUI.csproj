@@ -1,0 +1,21 @@
+<Project DefaultTargets="Build">
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AssemblyName>UniGetUI.Build</AssemblyName>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <Import Project="src/Directory.Build.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="src/UniGetUI/UniGetUI.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <BuildDependsOn>ResolveProjectReferences</BuildDependsOn>
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)/src/UniGetUI/bin/$(Platform)/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)</RunWorkingDirectory>
+    <RunCommand>$(RunWorkingDirectory)/UniGetUI.exe</RunCommand>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,55 @@
+<Project>
+  <UsingTask TaskName="StopUniGetUIBuildProcess" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Executable ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.ComponentModel" />
+      <Using Namespace="System.Diagnostics" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        string executable = Path.GetFullPath(Executable);
+        foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
+        {
+            using (process)
+            {
+                string path;
+                try
+                {
+                    path = process.MainModule?.FileName;
+                }
+                catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(path, executable, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                try
+                {
+                    Log.LogMessage(MessageImportance.High, "Stopping running build output: {0}", path);
+                    process.Kill();
+                    if (!process.WaitForExit(5000))
+                        Log.LogError("UniGetUI did not exit. Close it before rebuilding {0}.", path);
+                }
+                catch (InvalidOperationException)
+                {
+                    // The process can exit after its path is read.
+                }
+                catch (Win32Exception ex)
+                {
+                    Log.LogError("Could not stop {0}: {1}", path, ex.Message);
+                }
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="StopRunningUniGetUI" BeforeTargets="BeforeBuild;BeforeRebuild;CoreClean"
+          Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true' and Exists('$(TargetDir)$(AssemblyName).exe')">
+    <StopUniGetUIBuildProcess Executable="$(TargetDir)$(AssemblyName).exe" />
+  </Target>
+</Project>

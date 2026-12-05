@@ -13,9 +13,6 @@ vcredist.exe
 unigetui_bin/
 APIKEY.txt
 *.pyc
-WebBasedData/screenshot_database.xlsx
-WebBasedData/new_urls.txt
-WebBasedData/screenshot-database.json.backup
 pr_body.md
 *.log
 UniGetUI/wingettest.py
@@ -31,6 +28,10 @@ src/packages/
 
 src/UniGetUI/bin
 src/UniGetUI/obj
+/scripts/UniGetUI.Tooling/bin/
+/scripts/UniGetUI.Tooling/obj/
+/bin/
+/obj/
 
 src/WindowsPackageManager.Interop/bin
 src/WindowsPackageManager.Interop/obj

@@ -6,6 +6,9 @@
 #define MyAppPublisher "Martí Climent"
 #define MyAppURL "https://github.com/sunfkny/UniGetUI"
 #define MyAppExeName "UniGetUI.exe"
+#ifndef ReleasePayload
+  #define ReleasePayload "unigetui_bin"
+#endif
 
 #define public Dependency_Path_NetCoreCheck "InstallerExtras\"
 #include "InstallerExtras\CodeDependencies.iss"
@@ -34,11 +37,6 @@ CloseApplications=no
 PrivilegesRequiredOverridesAllowed=dialog
 OutputBaseFilename=UniGetUI Installer
 OutputDir=.     
-; Comment line below to disable digital signature of installer
-SignTool=azsign
-
-SignedUninstaller=yes
-SignedUninstallerDir=InstallerExtras\
 MinVersion=10.0
 SetupIconFile=src\UniGetUI\Assets\Images\icon.ico
 UninstallDisplayIcon={app}\UniGetUI.exe
@@ -215,10 +213,10 @@ Root: HKA; Subkey: "Software\Classes\UniGetUI.PackageBundle\shell\open\command";
 ; Deploy installer for autorepair jobs (unless disabled)
 Source: "{srcexe}"; DestDir: "{app}"; DestName: "UniGetUI.Installer.exe"; Flags: external ignoreversion; Tasks: regularinstall; Check: not CmdLineParamExists('/NoDeployInstaller');
 ; Deploy integrity tree
-Source: "unigetui_bin\IntegrityTree.json"; DestDir: "{app}"; Flags: createallsubdirs ignoreversion recursesubdirs;
+Source: "{#ReleasePayload}\IntegrityTree.json"; DestDir: "{app}"; Flags: createallsubdirs ignoreversion recursesubdirs;
 ; Deploy executable files
-Source: "unigetui_bin\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: TripleKill('WingetUI.exe', 'UniGetUI.exe', 'choco.exe');
-Source: "unigetui_bin\*"; DestDir: "{app}"; Flags: createallsubdirs ignoreversion recursesubdirs;
+Source: "{#ReleasePayload}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: TripleKill('WingetUI.exe', 'UniGetUI.exe', 'choco.exe');
+Source: "{#ReleasePayload}\*"; DestDir: "{app}"; Flags: createallsubdirs ignoreversion recursesubdirs;
 ; Deploy chocolatey (unless disabled)
 Source: "src\UniGetUI.PackageEngine.Managers.Chocolatey\choco-cli\*"; DestDir: "{userpf}\..\UniGetUI\Chocolatey"; Flags: createallsubdirs ignoreversion recursesubdirs uninsneveruninstall; Tasks: regularinstall\chocoinstall; Check: not CmdLineParamExists('/NoChocolatey');
 ; Make installation portable (if required)

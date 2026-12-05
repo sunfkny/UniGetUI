@@ -1,5 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="StopRunningApp.targets" />
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>UniGetUI</RootNamespace>
@@ -21,19 +23,25 @@
 </PropertyGroup>
 
     <PropertyGroup>
-      <GeneratedBuildInfoFile>$(IntermediateOutputPath)\Generated Files\Secrets.Generated.cs</GeneratedBuildInfoFile>
+      <UniGetUIToolingProject>../../scripts/UniGetUI.Tooling/UniGetUI.Tooling.csproj</UniGetUIToolingProject>
+      <DefaultItemExcludes>$(DefaultItemExcludes);Generated Files\Secrets.Generated.cs</DefaultItemExcludes>
   </PropertyGroup>
     
     <Target Name="GenerateBuildInfo" BeforeTargets="BeforeBuild">
-        <Exec Command="pwsh -File Services/generate-secrets.ps1 $(IntermediateOutputPath)" />
+        <PropertyGroup>
+            <GeneratedBuildInfoFile>$(IntermediateOutputPath)Generated Files/Secrets.Generated.cs</GeneratedBuildInfoFile>
+        </PropertyGroup>
+        <Exec Command="dotnet run --project &quot;$(UniGetUIToolingProject)&quot; --configuration $(Configuration) -- secrets &quot;$(GeneratedBuildInfoFile)&quot;" />
         <ItemGroup>
             <Compile Include="**/*$(DefaultLanguageSourceExtension)"
                      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**;@(Compile)" />
+            <Compile Remove="Generated Files\Secrets.Generated.cs" />
+            <Compile Include="$(GeneratedBuildInfoFile)" />
         </ItemGroup>
     </Target>
 
   <Target Name="PostBuildGenerateIntegrityTree" AfterTargets="PostBuildEvent">
-    <Exec Command="python3 ../../scripts/generate_integrity_tree.py $(OutputPath) --min-output" />
+    <Exec Command="dotnet run --project &quot;$(UniGetUIToolingProject)&quot; --configuration $(Configuration) --no-build -- integrity &quot;$(OutputPath)/.&quot;" />
   </Target>
 
     <ItemGroup>

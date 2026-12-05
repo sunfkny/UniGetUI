@@ -39,16 +39,25 @@ Before reading: All of the rules below are guidelines, which means that they sho
  - When modifying/coding, please follow the guidelines below:
 
 ## Coding:
- - As a repository standard, every function and variable name should use camelCase.
-   - Correct usage: `updatesCount = 0`, `def searchForUpdates(packageManager):`
-   - Incorrect usage: `updates_count = 0`, `def searchforupdates(package_manager):`
- - Constants should be written in capital letters, using underscores for spaces:
-   - Example: `SYSTEM_DEFAULT_LOCALE = "ca-ES"`
- - Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for Windows builds and Python scripts. Run scripts with `uv run --no-project scripts/<script>.py` and format them with `uvx ruff format scripts`.
- - Please specify, when possible, variable data types and function return types. More info [here](https://python.plainenglish.io/specifying-data-types-in-python-c182fda3bf43)
+ - Use PascalCase for C# types and members, and camelCase for local variables and parameters.
  - Try to add spaces and empty newlines to make code more human-readable.
 
 ## Commits:
  - Commits must include only changes on one feature or section of the code. Let's say, you have fixed an issue regarding localization and added a new entry in the settings section to change update frequency, those two changes must be committed separately.
  - The code in each commit should be executable. Please do not leave work unfinished across commits, or, if it is needed, let the code be executed without errors.
  - Commit names must be self-explanatory, and, if applicable, must reference the corresponding issue.
+
+
+## Build and release
+
+The Windows application and the tooling use the .NET 8 SDK. Inno Setup 7 is used to compile the optional unsigned installer. The release command also creates a ZIP archive in the repository's `output` directory.
+
+```powershell
+dotnet build
+dotnet run
+dotnet clean src/UniGetUI.sln -p:Platform=x64
+dotnet run --project scripts/UniGetUI.Tooling -- test-publish
+dotnet run --project scripts/UniGetUI.Tooling -- release
+```
+
+The tooling also manages version numbers, checks the bundled translations, and updates contributors. Run `dotnet run --project scripts/UniGetUI.Tooling -- --help` for the command list. Use `dotnet format scripts/UniGetUI.Tooling` to format the tooling project.
