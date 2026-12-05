@@ -656,8 +656,8 @@ namespace UniGetUI.Core.Tools
 
             return new StringBuilder()
                 .Append('[')
-                .Append(new string('#', done))
-                .Append(new string('.', rest))
+                .Append('#', done)
+                .Append('.', rest)
                 .Append($"] {progressPercent}%")
                 .Append(extra is null ? "" : $" ({extra})")
                 .ToString();
